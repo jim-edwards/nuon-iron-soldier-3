@@ -67,18 +67,18 @@ disc: build/disc.bin
 	cmp build/disc.bin "$(DISC)" && echo "build/disc.bin: matches your disc"
 
 # Compile nuon-sdk-decomp's NISE source with the SDK's mgcc (March 2001)
-# and the compiler differences in its fixup-leafnop.py, and compare each
+# and the compiler differences in its fixup-may2001.py, and compare each
 # function src/nise/ismerlin.txt lists with the original.
 match: build/orig/stamp
 	$(PYTHON) $(UTILS)/nuon-cmatch.py \
 		--sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
 		--program build/orig/programs/ismerlin.run \
-		--symbols src/nise/ismerlin.txt --fixup $(UTILS)/fixup-leafnop.py --cflags=-Os \
+		--symbols src/nise/ismerlin.txt --fixup $(UTILS)/fixup-may2001.py --cflags=-Os \
 		$(NUON_DECOMP)/src/libnise-may2001/NISElib.c
 
 # The NUON SDK libraries rebuilt from source (nuon-sdk-decomp's
 # configurations), two ways: as the SDK built them (its tools and flags),
-# into build/libs/sdk, and with the March 2001 mgcc and fixup-leafnop.py,
+# into build/libs/sdk, and with the March 2001 mgcc and fixup-may2001.py,
 # as this game's libraries were built, into build/libs/game.
 NUON_UPSTREAM ?= $(NUON_DECOMP)/upstream
 LIBCONFIGS = c m gcc io iostream stdcxx mutil mml2d mml3d mgl jpeg m3dl mltxt
@@ -88,7 +88,7 @@ build/libs/stamp:
 		$(LIBCONFIGS:%=$(NUON_DECOMP)/libs/%.toml)
 	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
 		--upstream $(NUON_UPSTREAM) --archive-dir build/libs/game \
-		--force-toolchain linux --fixup $(UTILS)/fixup-leafnop.py \
+		--force-toolchain linux --fixup $(UTILS)/fixup-may2001.py \
 		$(LIBCONFIGS:%=$(NUON_DECOMP)/libs/%.toml)
 	@touch $@
 

@@ -49,14 +49,14 @@ from the SDK builds and have no source anywhere.
 - **Library code rebuilt from source** (`make libs`,
   [docs/libraries.md](docs/libraries.md)): nuon-sdk-decomp's library
   configurations are built twice, as the SDK built them and with the March
-  2001 mgcc plus nuon-sdk-decomp's `fixup-leafnop.py` as this game's
+  2001 mgcc plus nuon-sdk-decomp's `fixup-may2001.py` as this game's
   were; 477 of the 1,626
   library functions named across the ten programs come out exactly. The
   rest are VM Labs' assembly (most of libgcc), its system calls, and NISE.
 - **NISE decompiled**: NUON's sound library has no source, and this game's
   version (1.54) differs from the SDK's. It is library code, so its source
   is in nuon-sdk-decomp (`src/libnise-may2001/NISElib.c`, built with `-Os`
-  and `fixup-leafnop.py`): 44 of its 46 functions match byte for byte here
+  and `fixup-may2001.py`): 44 of its 46 functions match byte for byte here
   (`make match` checks the ones `src/nise/ismerlin.txt` lists). The same
   code is linked into seven more of the programs, and Space Invaders XL
   links the same version.
@@ -64,7 +64,7 @@ from the SDK builds and have no source anywhere.
   own functions in C (sound channels, music, text). They can't be checked
   byte for byte without the game's compiler; they are written to do what
   the original does.
-- nuon-sdk-decomp's `tools/fixup-leafnop.py` holds the one difference
+- nuon-sdk-decomp's `tools/fixup-may2001.py` holds the one difference
   found between our `mgcc` and the one that built this game's libraries: a
   `nop` before `rts` in functions that call nothing.
 
