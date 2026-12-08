@@ -6,8 +6,8 @@
 #   NUON_TOOLS  its build's bin directory (llvm-mc, llvm-objdump)
 #   NUON_SDK    clone of https://github.com/cubanismo/nuon-sdk (make match)
 #   NUON_REF    reference trees of nuon-sdk-decomp (make ref there)
-#   NUON_DECOMP checkout of https://github.com/jim-edwards/nuon-sdk-decomp
-#               (make match)
+#   NUON_DECOMP checkout of https://github.com/jim-edwards/nuon-sdk-decomp,
+#               whose tools build everything
 
 DISC ?=
 NUON_LLVM ?= ../nuon-llvm
@@ -17,7 +17,7 @@ NUON_DECOMP ?= ../nuon-sdk-decomp
 NUON_REF ?= $(NUON_DECOMP)/ref
 
 PYTHON ?= python3
-UTILS = $(NUON_LLVM)/utils
+UTILS = $(NUON_DECOMP)/tools
 
 # nuon.run loads the others from /NUON/programs.dat.
 PROGRAMS = nuon mcp menu newgame levelsel weaponsel fmv gameend credits ismerlin
@@ -70,7 +70,7 @@ disc: build/disc.bin
 # differences in tools/fixup.py, and compare every function with the
 # original.
 match: build/orig/stamp
-	$(PYTHON) $(NUON_DECOMP)/tools/nuon-cmatch.py --nuon-llvm $(NUON_LLVM) \
+	$(PYTHON) $(UTILS)/nuon-cmatch.py \
 		--sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
 		--program build/orig/programs/ismerlin.run \
 		--symbols src/c/ismerlin/symbols.txt --fixup tools/fixup.py \

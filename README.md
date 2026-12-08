@@ -35,7 +35,7 @@ from the SDK builds and have no source anywhere.
   `ismerlin`, the game itself.
 - Each program was packed by coffpack into one section that mixes code and
   data. `src/layout/<program>.json` cuts it into pieces: the stretches that
-  are code (found by nuon-llvm's `nuon-split.py --code-ranges`) are in
+  are code (found by nuon-sdk-decomp's `nuon-split.py --code-ranges`) are in
   `src/asm/<program>/` as assembly, about 1.35 MB of code across the ten
   programs; the rest is data, taken from your disc.
 - **The library code is named.** `src/symbols/<program>.sym` (`make
@@ -59,11 +59,11 @@ assembly still builds them.
 
 ## Building
 
-You need your disc image of Iron Soldier 3 (USA), `isoinfo`, a build of
-[nuon-llvm](https://github.com/jim-edwards/nuon-llvm), and for `make
-symbols` and `make match` a checkout of
-[nuon-sdk-decomp](https://github.com/jim-edwards/nuon-sdk-decomp) with its
-reference trees, and a clone of
+You need your disc image of Iron Soldier 3 (USA), `isoinfo`, a checkout of
+[nuon-sdk-decomp](https://github.com/jim-edwards/nuon-sdk-decomp) (its
+`tools` do the work; its reference trees for `make symbols` and `make
+match`), a build of [nuon-llvm](https://github.com/jim-edwards/nuon-llvm)
+for `llvm-mc` and `llvm-objdump`, and for `make match` a clone of
 [cubanismo/nuon-sdk](https://github.com/cubanismo/nuon-sdk).
 
 ```sh
