@@ -49,21 +49,24 @@ from the SDK builds and have no source anywhere.
 - **Library code rebuilt from source** (`make libs`,
   [docs/libraries.md](docs/libraries.md)): nuon-sdk-decomp's library
   configurations are built twice, as the SDK built them and with the March
-  2001 mgcc plus `tools/fixup.py` as this game's were; 477 of the 1,626
+  2001 mgcc plus nuon-sdk-decomp's `fixup-leafnop.py` as this game's
+  were; 477 of the 1,626
   library functions named across the ten programs come out exactly. The
   rest are VM Labs' assembly (most of libgcc), its system calls, and NISE.
 - **NISE decompiled**: NUON's sound library has no source, and this game's
-  version differs from the SDK's. `src/c/ismerlin/nise.c` has 20 of its
-  functions, written from `<nuon/nise.h>`; 16 match byte for byte (`make
-  match`), four are under `#ifdef NONMATCHING`. The same code is linked
-  into seven more of the programs.
+  version differs from the SDK's. It is library code, so its source is in
+  nuon-sdk-decomp (`src/libnise/nise.c`): 20 of its functions, written
+  from `<nuon/nise.h>`; 16 match byte for byte here (`make match` checks
+  the ones `src/nise/ismerlin.txt` lists), four are under `#ifdef
+  NONMATCHING`. The same code is linked into seven more of the programs,
+  and Space Invaders XL links the same version.
 - **Game code started**: `src/c/ismerlin/game` has the first of the game's
   own functions in C (sound channels, music, text). They can't be checked
   byte for byte without the game's compiler; they are written to do what
   the original does.
-- `tools/fixup.py` holds the one difference found between our `mgcc` and
-  the one that built this game's libraries: a `nop` before `rts` in
-  functions that call nothing.
+- nuon-sdk-decomp's `tools/fixup-leafnop.py` holds the one difference
+  found between our `mgcc` and the one that built this game's libraries: a
+  `nop` before `rts` in functions that call nothing.
 
 The C isn't linked into the programs yet: `make match` checks it, and the
 assembly still builds them.
@@ -87,13 +90,16 @@ make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 
 ## Next steps
 
-1. Decompile the rest of NISE (about 25 functions left), then VM Labs'
-   other library code with no source.
-2. Carry on with the game's code in `src/c/ismerlin/game`, naming functions
+1. Decompile the rest of NISE (about 25 functions left, in
+   nuon-sdk-decomp), then VM Labs' other library code with no source.
+2. Find each program's object boundaries (the programs kept no symbol
+   table), so that the library objects can be linked from the libraries
+   as Space Invaders XL's are, instead of kept as assembly here.
+3. Carry on with the game's code in `src/c/ismerlin/game`, naming functions
    and globals as their purpose becomes clear.
-3. Look for the compiler that built the game's code (see Space Invaders
+4. Look for the compiler that built the game's code (see Space Invaders
    XL), to check the game's C byte for byte.
-4. Link compiled C into the programs in place of the assembly.
+5. Link compiled C into the programs in place of the assembly.
 
 ## Layout
 
@@ -102,13 +108,12 @@ make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 - `src/layout/<program>.json`: where each program's code and data pieces are.
 - `src/symbols/<program>.sym`: the library functions and BIOS entry points
   in each program (`make symbols`).
-- `src/c/<program>/`: decompiled library C and `symbols.txt` (address and
-  name of each function that matches); `src/c/ismerlin/game/`: the game's
-  own code.
+- `src/nise/<program>.txt`: address and name of each NISE function whose
+  source (in nuon-sdk-decomp) matches the program.
+- `src/c/ismerlin/game/`: the game's own code.
 - `docs/libraries.md`: the library functions rebuilt from source
   (`make libs`).
 - `tools/programs.py`: reading and rewriting `programs.dat`.
-- `tools/fixup.py`: the compiler differences.
 - `tools/files.sha1`: the originals' checksums.
 
 ## License

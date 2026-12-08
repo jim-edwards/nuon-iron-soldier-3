@@ -1,5 +1,6 @@
-# address  name: functions of ismerlin.run with matching C source in this
-# directory (functions under #ifdef NONMATCHING are not listed).
+# address  name: functions of ismerlin.run whose C source in
+# nuon-sdk-decomp's src/libnise matches (make match; functions under
+# #ifdef NONMATCHING are not listed).
 80093a6e   AUDIOSetStreamingAudioLooping
 80093a8c   AUDIOStreamingAudioStatus
 80093bf4   PCMGetUsedVoices
