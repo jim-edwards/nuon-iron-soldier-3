@@ -3,3 +3,16 @@
 80093a6e   AUDIOSetStreamingAudioLooping
 80093a8c   AUDIOStreamingAudioStatus
 80093bf4   PCMGetUsedVoices
+80092dd4   WriteScalar
+80092e0e   ReadScalar
+80093820   AUDIOScale
+80093c68   PCMEnableGlobalFeature
+80093fde   PCMVoiceOff
+8009415e   PCMSetVolume
+80094262   PCMEnableFeature
+8009428e   PCMDisableFeature
+8009433c   PCMSetPanLR
+80093cce   PCMDisableGlobalFeature
+80094186   PCMSetEchoAmount
+800941ae   PCMSetDistortionAmount
+80094374   PCMSetPanFB

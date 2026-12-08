@@ -23,7 +23,7 @@ UTILS = $(NUON_DECOMP)/tools
 PROGRAMS = nuon mcp menu newgame levelsel weaponsel fmv gameend credits ismerlin
 orig = $(if $(filter nuon,$(1)),build/orig/nuon.run,build/orig/programs/$(1).run)
 
-.PHONY: all check disc match symbols import clean
+.PHONY: all check disc match symbols libs import clean
 
 all: check
 
@@ -76,13 +76,38 @@ match: build/orig/stamp
 		--symbols src/c/ismerlin/symbols.txt --fixup tools/fixup.py \
 		src/c/ismerlin/*.c
 
+# The NUON SDK libraries rebuilt from source (nuon-sdk-decomp's
+# configurations), two ways: as the SDK built them (its tools and flags),
+# into build/libs/sdk, and with the March 2001 mgcc and tools/fixup.py, as
+# this game's libraries were built, into build/libs/game.
+NUON_UPSTREAM ?= $(NUON_DECOMP)/upstream
+LIBCONFIGS = c m gcc io iostream stdcxx mutil mml2d mml3d mgl jpeg m3dl mltxt
+build/libs/stamp:
+	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
+		--upstream $(NUON_UPSTREAM) --archive-dir build/libs/sdk \
+		$(LIBCONFIGS:%=$(NUON_DECOMP)/libs/%.toml)
+	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
+		--upstream $(NUON_UPSTREAM) --archive-dir build/libs/game \
+		--force-toolchain linux --fixup tools/fixup.py \
+		$(LIBCONFIGS:%=$(NUON_DECOMP)/libs/%.toml)
+	@touch $@
+
 # src/symbols/<program>.sym: the NUON SDK library functions in each
-# program, found by their code (nuon-sigscan.py).
-symbols: build/orig/stamp
+# program, found by their code (nuon-sigscan.py) in the source rebuilds and
+# the SDK's own libraries, and the BIOS entry points.
+symbols: build/orig/stamp build/libs/stamp
 	$(PYTHON) $(UTILS)/nuon-sigscan.py \
+		--libs game=build/libs/game --libs sdk=build/libs/sdk \
 		--libs official=$(NUON_REF)/official --libs sdk2=$(NUON_REF)/vmlabs/lib \
 		--libs linux-sdk=$(NUON_REF)/linux-sdk --libs extra=$(NUON_REF)/extra \
 		--symbols src/symbols build/orig/nuon.run build/orig/programs/*.run
+
+# docs/libraries.md: how many of those functions rebuild exactly from
+# source.
+libs: build/orig/stamp build/libs/stamp
+	$(PYTHON) $(UTILS)/nuon-libcover.py --rebuilt sdk=build/libs/sdk \
+		--rebuilt game=build/libs/game --markdown docs/libraries.md \
+		$(foreach p,$(PROGRAMS),$(call orig,$(p))=src/symbols/$(p).sym)
 
 # Regenerate src/asm and src/layout from the originals, overwriting them,
 # with the names in src/symbols. Only for programs nobody has worked on
@@ -97,4 +122,4 @@ import: build/orig/stamp
 		cp build/import/$$p/layout.json src/layout/$$p.json; done
 
 clean:
-	rm -rf build/data build/import build/*.run build/programs.dat build/disc.bin
+	rm -rf build/data build/import build/libs build/*.run build/programs.dat build/disc.bin

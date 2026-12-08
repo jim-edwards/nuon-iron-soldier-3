@@ -46,13 +46,24 @@ from the SDK builds and have no source anywhere.
   that match. Each file also names the BIOS entry points (from
   `librombios`). The assembly is labelled with these names, and every call
   or address that refers to one says which (`jsr $8009831e ; sprintf`).
-- **Decompiled C**: `src/c/ismerlin/nise.c` has six of NISE's
-  streaming-audio functions, written from `<nuon/nise.h>`'s prototypes;
-  three match byte for byte (`make match`), three are under `#ifdef
-  NONMATCHING` until mgcc can be made to lay them out the same.
+- **Library code rebuilt from source** (`make libs`,
+  [docs/libraries.md](docs/libraries.md)): nuon-sdk-decomp's library
+  configurations are built twice, as the SDK built them and with the March
+  2001 mgcc plus `tools/fixup.py` as this game's were; 477 of the 1,626
+  library functions named across the ten programs come out exactly. The
+  rest are VM Labs' assembly (most of libgcc), its system calls, and NISE.
+- **NISE decompiled**: NUON's sound library has no source, and this game's
+  version differs from the SDK's. `src/c/ismerlin/nise.c` has 20 of its
+  functions, written from `<nuon/nise.h>`; 16 match byte for byte (`make
+  match`), four are under `#ifdef NONMATCHING`. The same code is linked
+  into seven more of the programs.
+- **Game code started**: `src/c/ismerlin/game` has the first of the game's
+  own functions in C (sound channels, music, text). They can't be checked
+  byte for byte without the game's compiler; they are written to do what
+  the original does.
 - `tools/fixup.py` holds the one difference found between our `mgcc` and
-  the one that built this NISE: a `nop` before `rts` in functions that call
-  nothing.
+  the one that built this game's libraries: a `nop` before `rts` in
+  functions that call nothing.
 
 The C isn't linked into the programs yet: `make match` checks it, and the
 assembly still builds them.
@@ -69,18 +80,20 @@ for `llvm-mc` and `llvm-objdump`, and for `make match` a clone of
 ```sh
 make check DISC="path/to/Iron Soldier 3 (USA).bin" NUON_LLVM=../nuon-llvm
 make disc DISC="path/to/Iron Soldier 3 (USA).bin"     # build/disc.bin
+make libs NUON_DECOMP=../nuon-sdk-decomp NUON_SDK=../nuon-sdk   # docs/libraries.md
 make symbols NUON_DECOMP=../nuon-sdk-decomp          # src/symbols
 make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 ```
 
 ## Next steps
 
-1. Decompile the rest of the library code built with the compilers we
-   have, starting with NISE and the other functions marked "code differs"
-   in `src/symbols`.
-2. Look for the compiler that built the game's code (see Space Invaders
-   XL), and decompile the game against the library names meanwhile.
-3. Link compiled C into the programs in place of the assembly.
+1. Decompile the rest of NISE (about 25 functions left), then VM Labs'
+   other library code with no source.
+2. Carry on with the game's code in `src/c/ismerlin/game`, naming functions
+   and globals as their purpose becomes clear.
+3. Look for the compiler that built the game's code (see Space Invaders
+   XL), to check the game's C byte for byte.
+4. Link compiled C into the programs in place of the assembly.
 
 ## Layout
 
@@ -89,8 +102,11 @@ make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 - `src/layout/<program>.json`: where each program's code and data pieces are.
 - `src/symbols/<program>.sym`: the library functions and BIOS entry points
   in each program (`make symbols`).
-- `src/c/<program>/`: decompiled C and `symbols.txt` (address and name of
-  each function that matches).
+- `src/c/<program>/`: decompiled library C and `symbols.txt` (address and
+  name of each function that matches); `src/c/ismerlin/game/`: the game's
+  own code.
+- `docs/libraries.md`: the library functions rebuilt from source
+  (`make libs`).
 - `tools/programs.py`: reading and rewriting `programs.dat`.
 - `tools/fixup.py`: the compiler differences.
 - `tools/files.sha1`: the originals' checksums.
