@@ -1,0 +1,8 @@
+/build/
+__pycache__/
+*.run
+*.cof
+*.bin
+*.dat
+*.iso
+*.o

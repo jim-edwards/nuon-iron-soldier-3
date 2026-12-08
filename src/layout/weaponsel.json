@@ -1,0 +1,156 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 2596380,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "data",
+    "offset": 0,
+    "size": 146,
+    "file": "sysram-000000.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 146,
+    "size": 27024,
+    "file": "sysram-000092.s"
+   },
+   {
+    "kind": "data",
+    "offset": 27170,
+    "size": 2360784,
+    "file": "sysram-006a22.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2387954,
+    "size": 65050,
+    "file": "sysram-246ff2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2453004,
+    "size": 70,
+    "file": "sysram-256e0c.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2453074,
+    "size": 5140,
+    "file": "sysram-256e52.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2458214,
+    "size": 76,
+    "file": "sysram-258266.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2458290,
+    "size": 16884,
+    "file": "sysram-2582b2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2475174,
+    "size": 76,
+    "file": "sysram-25c4a6.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2475250,
+    "size": 8850,
+    "file": "sysram-25c4f2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2484100,
+    "size": 78,
+    "file": "sysram-25e784.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2484178,
+    "size": 12630,
+    "file": "sysram-25e7d2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2496808,
+    "size": 66282,
+    "file": "sysram-261928.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2563090,
+    "size": 1088,
+    "file": "sysram-271c12.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2564178,
+    "size": 2976,
+    "file": "sysram-272052.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2567154,
+    "size": 3296,
+    "file": "sysram-272bf2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2570450,
+    "size": 3888,
+    "file": "sysram-2738d2.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2574338,
+    "size": 1488,
+    "file": "sysram-274802.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2575826,
+    "size": 4016,
+    "file": "sysram-274dd2.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2579842,
+    "size": 9846,
+    "file": "sysram-275d82.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2589688,
+    "size": 1834,
+    "file": "sysram-2783f8.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2591522,
+    "size": 2902,
+    "file": "sysram-278b22.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2594424,
+    "size": 1956,
+    "file": "sysram-279678.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]

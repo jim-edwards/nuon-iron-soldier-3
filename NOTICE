@@ -1,0 +1,19 @@
+This repository contains build configuration, documentation and tools of
+our own, and source code for the game's programs: assembly generated from
+their code by nuon-llvm's disassembler (src/asm), which is being replaced
+by C written to reproduce it (src/c).
+
+It contains none of the game's data: no graphics, sound, text or tables,
+and no part of the NUON SDK. The programs keep data in the same section
+as their code; src/layout records which stretches are code, and only those
+are in src/asm (a few bytes of constants inside the code come with it).
+Building needs your own disc image of the game: the data comes from it,
+the result is checked against it (tools/files.sha1), and the rebuilt disc
+image is a copy of it with the rebuilt programs put in.
+
+The CC0 dedication in LICENSE covers the contributors' own work in this
+repository. It grants no rights in Iron Soldier 3, which belongs to its
+owners, or in the NUON SDK.
+
+Iron Soldier is a trademark of its owner. This project is not affiliated
+with or endorsed by any rights holder.

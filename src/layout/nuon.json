@@ -1,0 +1,66 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 61212,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "code",
+    "offset": 0,
+    "size": 31532,
+    "file": "sysram-000000.s"
+   },
+   {
+    "kind": "data",
+    "offset": 31532,
+    "size": 70,
+    "file": "sysram-007b2c.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 31602,
+    "size": 4508,
+    "file": "sysram-007b72.s"
+   },
+   {
+    "kind": "data",
+    "offset": 36110,
+    "size": 68,
+    "file": "sysram-008d0e.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 36178,
+    "size": 1916,
+    "file": "sysram-008d52.s"
+   },
+   {
+    "kind": "data",
+    "offset": 38094,
+    "size": 13422,
+    "file": "sysram-0094ce.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 51516,
+    "size": 6798,
+    "file": "sysram-00c93c.s"
+   },
+   {
+    "kind": "data",
+    "offset": 58314,
+    "size": 2898,
+    "file": "sysram-00e3ca.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]

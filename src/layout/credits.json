@@ -1,0 +1,120 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 196700,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "data",
+    "offset": 0,
+    "size": 146,
+    "file": "sysram-000000.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 146,
+    "size": 8494,
+    "file": "sysram-000092.s"
+   },
+   {
+    "kind": "data",
+    "offset": 8640,
+    "size": 59194,
+    "file": "sysram-0021c0.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 67834,
+    "size": 50354,
+    "file": "sysram-0108fa.s"
+   },
+   {
+    "kind": "data",
+    "offset": 118188,
+    "size": 70,
+    "file": "sysram-01cdac.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 118258,
+    "size": 4284,
+    "file": "sysram-01cdf2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 122542,
+    "size": 68,
+    "file": "sysram-01deae.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 122610,
+    "size": 2006,
+    "file": "sysram-01def2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 124616,
+    "size": 47602,
+    "file": "sysram-01e6c8.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 172218,
+    "size": 798,
+    "file": "sysram-02a0ba.s"
+   },
+   {
+    "kind": "data",
+    "offset": 173016,
+    "size": 1626,
+    "file": "sysram-02a3d8.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 174642,
+    "size": 1488,
+    "file": "sysram-02aa32.s"
+   },
+   {
+    "kind": "data",
+    "offset": 176130,
+    "size": 4016,
+    "file": "sysram-02b002.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 180146,
+    "size": 9862,
+    "file": "sysram-02bfb2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 190008,
+    "size": 1834,
+    "file": "sysram-02e638.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 191842,
+    "size": 2902,
+    "file": "sysram-02ed62.s"
+   },
+   {
+    "kind": "data",
+    "offset": 194744,
+    "size": 1956,
+    "file": "sysram-02f8b8.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]

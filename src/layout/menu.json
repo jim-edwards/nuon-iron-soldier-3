@@ -1,0 +1,120 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 2226972,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "data",
+    "offset": 0,
+    "size": 146,
+    "file": "sysram-000000.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 146,
+    "size": 8082,
+    "file": "sysram-000092.s"
+   },
+   {
+    "kind": "data",
+    "offset": 8228,
+    "size": 2078222,
+    "file": "sysram-002024.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2086450,
+    "size": 71386,
+    "file": "sysram-1fd632.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2157836,
+    "size": 70,
+    "file": "sysram-20ed0c.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2157906,
+    "size": 4284,
+    "file": "sysram-20ed52.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2162190,
+    "size": 68,
+    "file": "sysram-20fe0e.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2162258,
+    "size": 2006,
+    "file": "sysram-20fe52.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2164264,
+    "size": 37990,
+    "file": "sysram-210628.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2202254,
+    "size": 1042,
+    "file": "sysram-219a8e.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2203296,
+    "size": 1618,
+    "file": "sysram-219ea0.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2204914,
+    "size": 1488,
+    "file": "sysram-21a4f2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2206402,
+    "size": 4016,
+    "file": "sysram-21aac2.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2210418,
+    "size": 9862,
+    "file": "sysram-21ba72.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2220280,
+    "size": 1834,
+    "file": "sysram-21e0f8.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2222114,
+    "size": 2902,
+    "file": "sysram-21e822.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2225016,
+    "size": 1956,
+    "file": "sysram-21f378.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]

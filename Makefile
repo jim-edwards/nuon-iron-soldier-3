@@ -1,0 +1,86 @@
+# Rebuilds Iron Soldier 3's programs from source and checks that they are
+# byte for byte the originals. See README.md.
+#
+#   DISC        your disc image of Iron Soldier 3 (USA), .bin or .iso
+#   NUON_LLVM   checkout of https://github.com/jim-edwards/nuon-llvm
+#   NUON_TOOLS  its build's bin directory (llvm-mc, llvm-objdump)
+#   NUON_SDK    clone of https://github.com/cubanismo/nuon-sdk (make match)
+#   NUON_REF    reference trees of nuon-sdk-decomp (make ref there)
+
+DISC ?=
+NUON_LLVM ?= ../nuon-llvm
+NUON_TOOLS ?= $(NUON_LLVM)/build/llvm/bin
+NUON_SDK ?= ../nuon-sdk
+NUON_REF ?= ../nuon-sdk-decomp/ref
+
+PYTHON ?= python3
+UTILS = $(NUON_LLVM)/utils
+
+# nuon.run loads the others from /NUON/programs.dat.
+PROGRAMS = nuon mcp menu newgame levelsel weaponsel fmv gameend credits ismerlin
+orig = $(if $(filter nuon,$(1)),build/orig/nuon.run,build/orig/programs/$(1).run)
+
+.PHONY: all check disc match import clean
+
+all: check
+
+# The originals, from your disc: their data (graphics, sound, tables) comes
+# from them, and the rebuilt programs are compared with them.
+build/orig/stamp:
+	@test -n "$(DISC)" || { echo "set DISC to your disc image"; exit 2; }
+	@mkdir -p build/orig
+	isoinfo -R -i "$(DISC)" -x /NUON/nuon.run > build/orig/nuon.run
+	isoinfo -R -i "$(DISC)" -x /NUON/programs.dat > build/orig/programs.dat
+	$(PYTHON) tools/programs.py extract build/orig/programs.dat build/orig/programs
+	@sha1sum -c --quiet tools/files.sha1 || \
+		{ echo "$(DISC) is not the expected disc"; rm -rf build/orig; exit 1; }
+	@touch $@
+
+# Each program: its code from src/asm/<program>, its data from the disc,
+# cut where src/layout/<program>.json says.
+build/%.run: build/orig/stamp src/layout/%.json $(wildcard src/asm/*/*.s)
+	$(PYTHON) $(UTILS)/nuon-split.py --tools $(NUON_TOOLS) --data-only \
+		--pieces src/layout/$*.json $(call orig,$*) build/data/$*
+	$(PYTHON) $(UTILS)/nuon-relink.py --tools $(NUON_TOOLS) \
+		--orig $(call orig,$*) --split build/data/$* --src src/asm/$* -o $@
+
+check: $(PROGRAMS:%=build/%.run)
+	@for p in $(PROGRAMS); do \
+		o=$$( [ $$p = nuon ] && echo build/orig/nuon.run || echo build/orig/programs/$$p.run ); \
+		cmp build/$$p.run $$o || exit 1; done
+	@echo "all $(words $(PROGRAMS)) programs match the originals"
+
+# The disc image: a copy of yours with the rebuilt programs in it.
+build/programs.dat: $(PROGRAMS:%=build/%.run)
+	$(PYTHON) tools/programs.py replace build/orig/programs.dat $@ \
+		$(foreach p,$(filter-out nuon,$(PROGRAMS)),$(p).run=build/$(p).run)
+
+build/disc.bin: build/nuon.run build/programs.dat
+	@test -n "$(DISC)" || { echo "set DISC to your disc image"; exit 2; }
+	$(PYTHON) $(UTILS)/nuon-disc.py "$(DISC)" -o $@ \
+		/NUON/nuon.run=build/nuon.run /NUON/programs.dat=build/programs.dat
+
+disc: build/disc.bin
+	cmp build/disc.bin "$(DISC)" && echo "build/disc.bin: matches your disc"
+
+# Compile the decompiled C with the SDK's mgcc (March 2001) and the
+# differences in tools/fixup.py, and compare every function with the
+# original.
+match: build/orig/stamp
+	$(PYTHON) $(UTILS)/nuon-cmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
+		--program build/orig/programs/ismerlin.run \
+		--symbols src/c/ismerlin/symbols.txt --fixup tools/fixup.py \
+		src/c/ismerlin/*.c
+
+# Regenerate src/asm and src/layout from the originals, overwriting them.
+# Only for programs nobody has worked on yet.
+import: build/orig/stamp
+	for p in $(PROGRAMS); do \
+		o=$$( [ $$p = nuon ] && echo build/orig/nuon.run || echo build/orig/programs/$$p.run ); \
+		$(PYTHON) $(UTILS)/nuon-split.py --tools $(NUON_TOOLS) --code-ranges \
+			$$o build/import/$$p && mkdir -p src/asm/$$p && \
+		cp build/import/$$p/*.s src/asm/$$p/ && \
+		cp build/import/$$p/layout.json src/layout/$$p.json; done
+
+clean:
+	rm -rf build/data build/import build/*.run build/programs.dat build/disc.bin

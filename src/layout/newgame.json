@@ -1,0 +1,108 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 3445916,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "data",
+    "offset": 0,
+    "size": 146,
+    "file": "sysram-000000.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 146,
+    "size": 12626,
+    "file": "sysram-000092.s"
+   },
+   {
+    "kind": "data",
+    "offset": 12772,
+    "size": 3323996,
+    "file": "sysram-0031e4.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 3336768,
+    "size": 40428,
+    "file": "sysram-32ea40.s"
+   },
+   {
+    "kind": "data",
+    "offset": 3377196,
+    "size": 70,
+    "file": "sysram-33882c.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 3377266,
+    "size": 4284,
+    "file": "sysram-338872.s"
+   },
+   {
+    "kind": "data",
+    "offset": 3381550,
+    "size": 68,
+    "file": "sysram-33992e.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 3381618,
+    "size": 2006,
+    "file": "sysram-339972.s"
+   },
+   {
+    "kind": "data",
+    "offset": 3383624,
+    "size": 50422,
+    "file": "sysram-33a148.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 3434046,
+    "size": 816,
+    "file": "sysram-34663e.s"
+   },
+   {
+    "kind": "data",
+    "offset": 3434862,
+    "size": 1636,
+    "file": "sysram-34696e.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 3436498,
+    "size": 2726,
+    "file": "sysram-346fd2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 3439224,
+    "size": 1834,
+    "file": "sysram-347a78.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 3441058,
+    "size": 2902,
+    "file": "sysram-3481a2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 3443960,
+    "size": 1956,
+    "file": "sysram-348cf8.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]

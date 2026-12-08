@@ -1,0 +1,228 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 942716,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "data",
+    "offset": 0,
+    "size": 146,
+    "file": "sysram-000000.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 146,
+    "size": 418394,
+    "file": "sysram-000092.s"
+   },
+   {
+    "kind": "data",
+    "offset": 418540,
+    "size": 70,
+    "file": "sysram-0662ec.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 418610,
+    "size": 5140,
+    "file": "sysram-066332.s"
+   },
+   {
+    "kind": "data",
+    "offset": 423750,
+    "size": 76,
+    "file": "sysram-067746.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 423826,
+    "size": 17460,
+    "file": "sysram-067792.s"
+   },
+   {
+    "kind": "data",
+    "offset": 441286,
+    "size": 76,
+    "file": "sysram-06bbc6.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 441362,
+    "size": 8850,
+    "file": "sysram-06bc12.s"
+   },
+   {
+    "kind": "data",
+    "offset": 450212,
+    "size": 78,
+    "file": "sysram-06dea4.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 450290,
+    "size": 12630,
+    "file": "sysram-06def2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 462920,
+    "size": 414634,
+    "file": "sysram-071048.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 877554,
+    "size": 3650,
+    "file": "sysram-0d63f2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 881204,
+    "size": 2238,
+    "file": "sysram-0d7234.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 883442,
+    "size": 2260,
+    "file": "sysram-0d7af2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 885702,
+    "size": 3036,
+    "file": "sysram-0d83c6.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 888738,
+    "size": 3452,
+    "file": "sysram-0d8fa2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 892190,
+    "size": 2788,
+    "file": "sysram-0d9d1e.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 894978,
+    "size": 3516,
+    "file": "sysram-0da802.s"
+   },
+   {
+    "kind": "data",
+    "offset": 898494,
+    "size": 2628,
+    "file": "sysram-0db5be.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 901122,
+    "size": 3606,
+    "file": "sysram-0dc002.s"
+   },
+   {
+    "kind": "data",
+    "offset": 904728,
+    "size": 2522,
+    "file": "sysram-0dce18.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 907250,
+    "size": 878,
+    "file": "sysram-0dd7f2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 908128,
+    "size": 1154,
+    "file": "sysram-0ddb60.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 909282,
+    "size": 3714,
+    "file": "sysram-0ddfe2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 912996,
+    "size": 2446,
+    "file": "sysram-0dee64.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 915442,
+    "size": 1790,
+    "file": "sysram-0df7f2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 917232,
+    "size": 2306,
+    "file": "sysram-0dfef0.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 919538,
+    "size": 738,
+    "file": "sysram-0e07f2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 920276,
+    "size": 9726,
+    "file": "sysram-0e0ad4.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 930002,
+    "size": 1388,
+    "file": "sysram-0e30d2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 931390,
+    "size": 1908,
+    "file": "sysram-0e363e.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 933298,
+    "size": 2726,
+    "file": "sysram-0e3db2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 936024,
+    "size": 1834,
+    "file": "sysram-0e4858.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 937858,
+    "size": 2902,
+    "file": "sysram-0e4f82.s"
+   },
+   {
+    "kind": "data",
+    "offset": 940760,
+    "size": 1956,
+    "file": "sysram-0e5ad8.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]

@@ -1,0 +1,120 @@
+[
+ {
+  "name": "sysram",
+  "vaddr": 2147680256,
+  "paddr": 2147680256,
+  "size": 603516,
+  "kind": "pieces",
+  "pieces": [
+   {
+    "kind": "data",
+    "offset": 0,
+    "size": 146,
+    "file": "sysram-000000.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 146,
+    "size": 34754,
+    "file": "sysram-000092.s"
+   },
+   {
+    "kind": "data",
+    "offset": 34900,
+    "size": 461022,
+    "file": "sysram-008854.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 495922,
+    "size": 47770,
+    "file": "sysram-079132.s"
+   },
+   {
+    "kind": "data",
+    "offset": 543692,
+    "size": 70,
+    "file": "sysram-084bcc.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 543762,
+    "size": 4284,
+    "file": "sysram-084c12.s"
+   },
+   {
+    "kind": "data",
+    "offset": 548046,
+    "size": 68,
+    "file": "sysram-085cce.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 548114,
+    "size": 2006,
+    "file": "sysram-085d12.s"
+   },
+   {
+    "kind": "data",
+    "offset": 550120,
+    "size": 29122,
+    "file": "sysram-0864e8.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 579242,
+    "size": 600,
+    "file": "sysram-08d6aa.s"
+   },
+   {
+    "kind": "data",
+    "offset": 579842,
+    "size": 1632,
+    "file": "sysram-08d902.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 581474,
+    "size": 1488,
+    "file": "sysram-08df62.s"
+   },
+   {
+    "kind": "data",
+    "offset": 582962,
+    "size": 4016,
+    "file": "sysram-08e532.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 586978,
+    "size": 9846,
+    "file": "sysram-08f4e2.s"
+   },
+   {
+    "kind": "data",
+    "offset": 596824,
+    "size": 1834,
+    "file": "sysram-091b58.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 598658,
+    "size": 2902,
+    "file": "sysram-092282.s"
+   },
+   {
+    "kind": "data",
+    "offset": 601560,
+    "size": 1956,
+    "file": "sysram-092dd8.bin"
+   }
+  ]
+ },
+ {
+  "name": "comm",
+  "vaddr": 2147483648,
+  "paddr": 2147483648,
+  "size": 0,
+  "kind": "nobits"
+ }
+]
