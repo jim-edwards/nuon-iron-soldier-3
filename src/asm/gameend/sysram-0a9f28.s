@@ -90,7 +90,7 @@
 	bra	eq,$800da0c2
 	ld_s	(r10),r1
 	sub	#200,r30,r0
-	jsr	$800deb40
+	jsr	$800deb40	; vsprintf
 	nop
 {	pad
 	add	#20,r30,r2
@@ -138,7 +138,7 @@
 	pad
 	mv_s	r0,r2
 }
-{	jsr	$800deac0
+{	jsr	$800deac0	; strncpy
 	ld_s	(r14),r0
 }
 	nop
@@ -154,7 +154,7 @@
 {	mv_s	#$a000000,r11
 	asl	#3,r29,r8
 }
-{	jsr	$80000050
+{	jsr	$80000050	; _synccache
 	and	r9,<>r8,r10
 }
 	or	r11,<>r8,r10
@@ -237,7 +237,7 @@
 	mv_s	#$ffffff,r0
 }
 {	add	#1,r13,r6
-	mv_s	#$80000288,r18
+	mv_s	#$80000288,r18	; _comm_send
 }
 {	add	#4,r28,r9
 	mv_s	#0,r4
@@ -394,9 +394,9 @@
 	nop
 	mv_s	#-1,r0
 	jsr	$800da0d8
-	mv_s	#$800000b0,r17
-	mv_s	#$80000010,r16
-	mv_s	#$80000060,r10
+	mv_s	#$800000b0,r17	; _VidSync
+	mv_s	#$80000010,r16	; _CommRecvInfo
+	mv_s	#$80000060,r10	; _flushcache
 	jsr	(r10)
 	nop
 	mv_s	r10,r18
@@ -408,7 +408,7 @@
 	mv_s	#72,r4
 	add	#44,r31,r12
 }
-{	jsr	$80000288
+{	jsr	$80000288	; _comm_send
 	mv_s	#0,r3
 	sub	r2,r2
 }
@@ -500,12 +500,12 @@
 	nop
 	mv_s	#-1,r0
 	jsr	$800da0d8
-	mv_s	#$800000b0,r15
-	mv_s	#$80000010,r14
+	mv_s	#$800000b0,r15	; _VidSync
+	mv_s	#$80000010,r14	; _CommRecvInfo
 	mv_s	#$55040000,r0
 	mv_s	#0,r2
 	mv_s	#0,r3
-{	jsr	$80000288
+{	jsr	$80000288	; _comm_send
 	mv_s	#0,r1
 }
 	mv_s	#72,r4
@@ -628,7 +628,7 @@
 	st_s	r14,(r11)
 	mv_s	#$800ecc78,r29
 {	pad
-	mv_s	#$80000060,r10
+	mv_s	#$80000060,r10	; _flushcache
 }
 	mv_s	#$800ecc7c,r15
 {	mv_s	#0,r12
@@ -645,7 +645,7 @@
 	mv_s	r13,r4
 	mv_s	r11,r13
 	mv_s	#$800dac9e,r5
-{	jsr	$800002e8
+{	jsr	$800002e8	; _MediaRead
 	mv_s	r28,r3
 }
 	mv_s	r14,r2
@@ -666,7 +666,7 @@
 	mv_s	#$800f4afc,r30
 	copy	r15,r28
 }
-	jsr	$800000b0
+	jsr	$800000b0	; _VidSync
 	nop
 {	mv_s	#1,r0
 	add	#1,r12
@@ -678,7 +678,7 @@
 	pad
 	ld_s	(r13),r0
 }
-	jsr	$800002f8
+	jsr	$800002f8	; _MediaIoctl
 	mv_s	#4,r1
 	mv_s	#0,r2
 	jsr	(r16)
@@ -730,7 +730,7 @@
 {	mv_s	r10,r12
 	add	#60,r31,r30
 }
-	mv_s	#$800002c0,r15
+	mv_s	#$800002c0,r15	; _MediaOpen
 	mv_s	#$800ecc68,r13
 {	pad
 	pad
@@ -761,7 +761,7 @@
 	bra	ne,$800da738
 	nop
 	add	#16,r31
-	jsr	$800000b0
+	jsr	$800000b0	; _VidSync
 	nop
 	mv_s	#50,r0
 	bra	$800da700
@@ -798,7 +798,7 @@
 	add	#8,r31,r10
 }
 	st_s	r30,(r10)
-	jsr	$800000b0
+	jsr	$800000b0	; _VidSync
 	mv_s	#50,r0
 	mv_s	#$1000,r28
 	bra	$800da73e
@@ -841,7 +841,7 @@
 	mv_s	#$800d9fc0,r16
 	mv_s	#$800f44b0,r19
 {	pad
-	mv_s	#$800de980,r18
+	mv_s	#$800de980,r18	; strcmp
 	copy	r1,r15
 }
 {	mv_s	r0,r14
@@ -954,7 +954,7 @@
 	pad
 	st_s	r10,(r29)
 }
-	jsr	$800000b0
+	jsr	$800000b0	; _VidSync
 	nop
 	mv_s	#50,r0
 	bra	$800da804
@@ -1022,7 +1022,7 @@
 {	add	#44,r31,r0
 	ld_s	(r10),r10
 }
-	jsr	$80000168
+	jsr	$80000168	; _MemLocalScratch
 	add	r10,r14,r13
 {	mv_s	r13,r30
 	and	#-512,r11,r12
@@ -1150,7 +1150,7 @@
 }
 	mv_s	#$800d9fc0,r28
 	mv_s	#$800ecc68,r21
-	mv_s	#$800002c8,r20
+	mv_s	#$800002c8,r20	; _MediaClose
 	mv_s	#$800f4b88,r19
 {	pad
 	mv_s	#$800f4cb0,r18
@@ -1158,9 +1158,9 @@
 	mv_s	#$800e5168,r17
 	mv_s	#$800f4cbc,r16
 	mv_s	#$800de320,r15
-	mv_s	#$80000050,r14
+	mv_s	#$80000050,r14	; _synccache
 {	pad
-	mv_s	#$80000170,r13
+	mv_s	#$80000170,r13	; _MemLoadCoffX
 }
 	mv_s	#$800f4cc4,r12
 	jsr	(r25)
@@ -1207,7 +1207,7 @@
 	bra	eq,$800daba8
 	nop
 	add	#16,r31
-	jsr	$800000b0
+	jsr	$800000b0	; _VidSync
 {	pad
 	nop
 }
@@ -1238,7 +1238,7 @@
 	add	#16,r31
 	ld_s	rz,r29
 	sub	#16,r31
-{	jsr	$80000168
+{	jsr	$80000168	; _MemLocalScratch
 	st_v	v7,(r31)
 }
 {	mv_s	r1,r28
@@ -1373,7 +1373,7 @@
 	ld_s	(r10),r10
 {	pad
 	pad
-	jsr	$800002e8
+	jsr	$800002e8	; _MediaRead
 }
 {	pad
 	mv_s	#$40000000,r1
@@ -1412,7 +1412,7 @@
 	pad
 	mv_s	#$800ecc68,r10
 }
-{	jsr	$800002c8,nop
+{	jsr	$800002c8,nop	; _MediaClose
 	ld_s	(r10),r0
 }
 	jsr	(r28)
@@ -1450,7 +1450,7 @@
 	ld_s	(r10),r30
 	bra	$800dadee
 	mv_s	r28,r13
-{	mv_s	#$800de980,r28
+{	mv_s	#$800de980,r28	; strcmp
 	add	#16,r31
 }
 	add	#32,r30
@@ -1506,7 +1506,7 @@
 {	mv_s	r31,r30
 	sub	#16,r31
 }
-{	jsr	$80000030
+{	jsr	$80000030	; _ControllerInitialize
 	st_v	v3,(r31)
 }
 {	pad
@@ -1566,7 +1566,7 @@
 {	mv_s	#1,r28
 	copy	r0,r12
 }
-	jsr	$800003d0
+	jsr	$800003d0	; _DeviceDetect
 	nop
 {	mv_s	r28,r0
 	add	#1,r28
@@ -1793,7 +1793,7 @@
 {	pad
 	bra	ne,$800db188,nop
 }
-	jsr	$800003d0,nop
+	jsr	$800003d0,nop	; _DeviceDetect
 	ld_s	(r13),r10
 	nop
 	add	r10,r28,r11
@@ -2533,7 +2533,7 @@
 {	st_s	r9,(r8)
 	copy	r13,r0
 }
-{	mv_s	#$800de9e0,r16
+{	mv_s	#$800de9e0,r16	; strcpy
 	sub	#44,r28
 }
 {	pad
@@ -2916,7 +2916,7 @@
 {	pad
 	pad
 	pad
-	mv_s	#$80000060,r30
+	mv_s	#$80000060,r30	; _flushcache
 }
 {	pad
 	pad
@@ -2984,7 +2984,7 @@
 	sub	#16,r31
 }
 	st_v	v3,(r31)
-	mv_s	#$80000060,r14
+	mv_s	#$80000060,r14	; _flushcache
 	jsr	(r14)
 	mv_s	#$800e5154,r12
 	mv_s	#$12d0,r13
@@ -3070,7 +3070,7 @@
 {	st_s	r10,(r13)
 	add	#2,r13
 }
-	jsr	$80000050,nop
+	jsr	$80000050,nop	; _synccache
 	mv_s	r16,r0
 	cmp	#0,r0
 {	pad
@@ -3233,7 +3233,7 @@
 	lsr	#24,r29,r12
 	mv_s	r8,r30
 	mv_s	r30,r28
-{	jsr	$800dea60
+{	jsr	$800dea60	; strncmp
 	mv_s	r28,r0
 }
 	mv_s	r13,r1
@@ -3942,7 +3942,7 @@
 	st_v	v4,(r31)
 	mv_s	r1,r28
 	mv_s	r2,r12
-	mv_s	#$80000050,r10
+	mv_s	#$80000050,r10	; _synccache
 	jsr	(r10)
 	mv_s	r0,r15
 	mv_s	r3,r13
@@ -3997,7 +3997,7 @@
 	st_v	v4,(r31)
 	mv_s	r1,r28
 	mv_s	r2,r12
-	mv_s	#$80000050,r10
+	mv_s	#$80000050,r10	; _synccache
 	jsr	(r10)
 	mv_s	r0,r15
 	mv_s	r3,r13
@@ -4029,7 +4029,7 @@
 	bra	gt,$800dc87c
 	add	r28,r14
 	add	r28,r12
-	mv_s	#$80000060,r10
+	mv_s	#$80000060,r10	; _flushcache
 	jsr	(r10),nop
 {	ld_v	(r31),v4
 	add	#16,r31
@@ -4056,7 +4056,7 @@
 	mv_s	r0,r12
 	mv_s	r2,r16
 	mv_s	r3,r13
-	mv_s	#$80000340,r11
+	mv_s	#$80000340,r11	; _MPEStop
 	jsr	(r11)
 	mv_s	r1,r15
 {	pad
@@ -4079,7 +4079,7 @@
 	jsr	(r14)
 	mv_s	r12,r0
 	mv_s	r13,r1
-	mv_s	#$80000348,r11
+	mv_s	#$80000348,r11	; _MPERun
 	jsr	(r11)
 	mv_s	r12,r0
 	mv_s	r13,r1
@@ -4110,7 +4110,7 @@
 	sub	#16,r31
 	st_v	v7,(r31)
 	mv_s	r31,r30
-	mv_s	#$80000070,r10
+	mv_s	#$80000070,r10	; _TimeElapsed
 	jsr	(r10),nop
 	ld_v	(r31),v7
 	nop
@@ -4211,7 +4211,7 @@
 	nop
 	mv_s	#$800e510c,r10
 	ld_s	(r10),r10
-	jsr	$80000188
+	jsr	$80000188	; _DMALinear
 	add	r0,r10,r1
 {	pad
 	mv_s	#$182000,r0
@@ -4238,7 +4238,7 @@
 	mv_s	#$800e510c,r10
 	ld_s	(r10),r10
 {	pad
-	jsr	$80000188
+	jsr	$80000188	; _DMALinear
 }
 	add	r0,r10,r1
 	mv_s	#$180000,r0
@@ -4261,7 +4261,7 @@
 	ld_s	(r10),r1
 	ld_s	(r11),r2
 	nop
-	jsr	$80000188
+	jsr	$80000188	; _DMALinear
 	nop
 	mv_s	#$c2000,r0
 	ld_v	(r31),v7
@@ -4280,7 +4280,7 @@
 	ld_s	(r10),r1
 	ld_s	(r11),r2
 	nop
-	jsr	$80000188
+	jsr	$80000188	; _DMALinear
 {	pad
 	pad
 	nop
@@ -4292,6 +4292,7 @@
 	rts
 	add	#16,r31
 	nop
+WriteScalar:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -4304,7 +4305,7 @@
 	st_s	r0,(r10)
 	ld_s	(r11),r2
 	nop
-	jsr	$80000188
+	jsr	$80000188	; _DMALinear
 	nop
 	mv_s	#$10000,r0
 	ld_v	(r31),v7
@@ -4313,6 +4314,7 @@
 	rts
 	add	#16,r31
 	nop
+ReadScalar:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4321,7 +4323,7 @@
 	mv_s	#$800e5104,r28
 	ld_s	(r28),r2
 	nop
-	jsr	$80000188
+	jsr	$80000188	; _DMALinear
 	mv_s	r0,r1
 	mv_s	#$12000,r0
 	ld_s	(r28),r10
@@ -4333,6 +4335,7 @@
 	rts
 	add	#16,r31
 	nop
+WaitSetSemaphore:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4367,7 +4370,7 @@
 	mv_s	#$800e5114,r28
 	st_s	r10,(r8)
 	st_s	r9,(r28)
-	jsr	$80000008
+	jsr	$80000008	; _CommSendInfo
 	nop
 	mv_s	#175,r1
 	ld_s	(r28),r10
@@ -4386,6 +4389,7 @@
 	rts
 	add	#16,r31
 	nop
+ClearSemaphore:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4412,7 +4416,7 @@
 	ld_s	(r11),r0
 	nop
 	mv_s	#$deadbabe,r10
-	jsr	$80000008
+	jsr	$80000008	; _CommSendInfo
 	st_s	r10,(r8)
 	mv_s	#175,r1
 	st_s	r28,(r12)
@@ -4425,6 +4429,7 @@
 	rts
 	add	#16,r31
 	nop
+GetFreeVoice:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4434,7 +4439,7 @@
 	mv_s	r0,r28
 	ld_s	(r10),r0
 	nop
-	jsr	$800dcbae,nop
+	jsr	$800dcbae,nop	; ReadScalar
 	mv_s	#$800f4588,r10
 	ld_s	(r10),r10
 {	pad
@@ -4459,6 +4464,7 @@
 	rts
 	add	#16,r31
 	nop
+MyMediaRead:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4480,15 +4486,16 @@
 	st_s	r3,(r8)
 	st_s	r4,(r9)
 	mv_s	r6,r2
-	jsr	$800002e8
+	jsr	$800002e8	; _MediaRead
 	mv_s	#$40000000,r1
-	mv_s	#$800dcdae,r5
+	mv_s	#$800dcdae,r5	; ReadCallback
 	ld_v	(r31),v7
 	nop
 	st_s	r29,rz
 	rts
 	add	#16,r31
 	nop
+ReadCallback:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4530,7 +4537,7 @@
 	mv_s	#$800edcec,r10
 	ld_s	(r11),r11
 	ld_s	(r10),r10
-	jsr	$800dcd4e
+	jsr	$800dcd4e	; MyMediaRead
 	sub	r1,r11,r1
 	add	r10,r2
 	bra	$800dce98,nop
@@ -4565,7 +4572,7 @@
 	ld_s	(r10),r1
 	ld_s	(r11),r2
 	nop
-	jsr	$800dcd4e,nop
+	jsr	$800dcd4e,nop	; MyMediaRead
 	mv_s	#-1,r10
 	st_s	r10,(r28)
 	ld_v	(r31),v7
@@ -4574,6 +4581,7 @@
 	rts
 	add	#16,r31
 	nop
+NISECommRecvISRCore:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4643,7 +4651,7 @@
 	pad
 	nop
 }
-	jsr	$800dcd4e
+	jsr	$800dcd4e	; MyMediaRead
 	mv_s	r12,r2
 	mv_s	r13,r1
 	ld_s	(r14),r11
@@ -4661,7 +4669,7 @@
 	mv_s	#1,r29
 	ld_s	(r14),r0
 	nop
-	jsr	$800dcd4e
+	jsr	$800dcd4e	; MyMediaRead
 	mv_s	r28,r1
 	mv_s	r12,r2
 	mv_s	#$800edce0,r11
@@ -4693,7 +4701,7 @@
 	pad
 	nop
 }
-	jsr	$800dcd4e
+	jsr	$800dcd4e	; MyMediaRead
 	mv_s	r12,r2
 	mv_s	r13,r1
 	mv_s	#$800edce0,r11
@@ -4742,12 +4750,13 @@
 	rts
 	add	#16,r31
 	nop
+getMPEstatus:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
 }
-	jsr	$80000480
+	jsr	$80000480	; _MPEStatus
 	nop
 	mv_s	r0,r28
 	cmp	#-1,r0
@@ -4764,6 +4773,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOInit:
 	ld_s	rz,r29
 {	pad
 	sub	#16,r31
@@ -4780,8 +4790,8 @@
 	pad
 	mv_s	r28,r0
 }
-	jsr	$80000398,nop
-	jsr	$800dd0e4
+	jsr	$80000398,nop	; _MediaInitMPE
+	jsr	$800dd0e4	; AUDIOInitX
 	st_s	r0,(r28)
 	mv_s	r28,r0
 	add	#16,r31
@@ -4791,6 +4801,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOInitX:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -4811,7 +4822,7 @@
 	bra	ne,$800dd430
 	mv_s	r0,r28
 	mv_s	#17,r0
-	jsr	$80000168
+	jsr	$80000168	; _MemLocalScratch
 	nop
 	mv_s	#$800e5108,r0
 	mv_s	#$800e5104,r10
@@ -4852,7 +4863,7 @@
 	bra	ne,$800dd1ce
 	st_s	r11,(r17)
 	st_s	r11,(r12)
-	jsr	$800de658
+	jsr	$800de658	; malloc
 	nop
 	mv_s	#$bd0,r0
 	mv_s	#$800e510c,r10
@@ -4874,7 +4885,7 @@
 	mv_s	r14,r0
 	mv_s	#$3200,r28
 	add	#16,r14,r11
-	mv_s	#$800de658,r13
+	mv_s	#$800de658,r13	; malloc
 	ld_s	(r11),r29
 {	pad
 	pad
@@ -4920,7 +4931,7 @@
 {	pad
 	st_s	r11,(r29)
 }
-	mv_s	#$80000050,r13
+	mv_s	#$80000050,r13	; _synccache
 	jsr	(r13)
 	nop
 	mv_s	#0,r28
@@ -4942,7 +4953,7 @@
 	bra	ne,$800dd2e6
 	mv_s	#$2000,r0
 	st_s	r0,(r12)
-	jsr	$80000158
+	jsr	$80000158	; _MemAlloc
 	mv_s	r0,r1
 	mv_s	#1,r2
 	cmp	#0,r0
@@ -4961,12 +4972,12 @@
 	jsr	(r13),nop
 	ld_s	(r15),r0
 	nop
-	jsr	$800dd062,nop
+	jsr	$800dd062,nop	; getMPEstatus
 	and	#12,r0,r0
 	cmp	#12,r0
 	bra	ne,$800dd35c
 	nop
-	mv_s	#$80000388,r28
+	mv_s	#$80000388,r28	; _MPELoad
 	ld_s	(r15),r0
 	nop
 	mv_s	#$20301000,r1
@@ -5011,23 +5022,23 @@
 {	pad
 	nop
 }
-	jsr	$80000008
+	jsr	$80000008	; _CommSendInfo
 	mv_s	#129,r10
 	st_s	r10,(r11)
-	jsr	$80000130,nop
-	jsr	$80000128
+	jsr	$80000130,nop	; _AudioReset
+	jsr	$80000128	; _AudioSetSampleRate
 	nop
 	mv_s	#256,r0
 	ld_s	(r28),r0
 	nop
-	jsr	$80000140,nop
-	jsr	$80000138
+	jsr	$80000140,nop	; _AudioSetDMABuffer
+	jsr	$80000138	; _AudioMute
 	nop
 {	pad
 	pad
 	mv_s	#0,r0
 }
-	jsr	$80000118
+	jsr	$80000118	; _AudioSetChannelMode
 	nop
 	mv_s	#641,r0
 	jsr	$800e48c6
@@ -5053,6 +5064,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOExit:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5062,7 +5074,7 @@
 {	pad
 	st_v	v3,(r31)
 }
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	mv_s	#$800f4590,r28
 	mv_s	#0,r12
 	mv_s	#$800e510c,r10
@@ -5072,13 +5084,13 @@
 	pad
 	nop
 }
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	nop
 	mv_s	#0,r0
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	pad
 	pad
-	jsr	$80000130,nop
+	jsr	$80000130,nop	; _AudioReset
 }
 	mv_s	#$800e5128,r10
 	ld_s	(r10),r1
@@ -5094,7 +5106,7 @@
 }
 	mv_s	#$800f458c,r10
 	st_s	r12,(r10)
-	jsr	$800de6dc,nop
+	jsr	$800de6dc,nop	; free
 	st_s	r12,(r28)
 	mv_s	#$800f4594,r28
 	ld_s	(r28),r0
@@ -5103,7 +5115,7 @@
 	bra	eq,$800dd4f8
 	nop
 	mv_s	#$800e5120,r10
-	jsr	$800de6dc,nop
+	jsr	$800de6dc,nop	; free
 	st_s	r12,(r28)
 	mv_s	#$800e5120,r10
 	ld_s	(r10),r10
@@ -5114,7 +5126,7 @@
 	mv_s	#$800e5134,r10
 	ld_s	(r10),r0
 	nop
-	jsr	$80000160,nop
+	jsr	$80000160,nop	; _MemFree
 	mv_s	#$800e5124,r10
 	ld_s	(r10),r10
 	nop
@@ -5124,7 +5136,7 @@
 	mv_s	#$800e5130,r10
 	ld_s	(r10),r0
 	nop
-	jsr	$800de6dc,nop
+	jsr	$800de6dc,nop	; free
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -5134,6 +5146,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOMixer:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5145,7 +5158,7 @@
 	pad
 	st_v	v3,(r31)
 }
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	mv_s	r0,r28
 	mv_s	r1,r12
 	cmp	#$40000000,r28
@@ -5160,10 +5173,10 @@
 	ld_s	(r11),r11
 	asr	#14,r12,r10
 	asl	#16,r0
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	add	r10,r0
 	add	#18,r11,r1
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -5173,6 +5186,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOScale:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5190,7 +5204,7 @@
 	mv_s	#$800e510c,r28
 	mv_s	#0,r12
 	ld_s	(r28),r10
-	jsr	$800dcbae
+	jsr	$800dcbae	; ReadScalar
 	nop
 {	pad
 	pad
@@ -5201,7 +5215,7 @@
 	ld_s	(r28),r28
 	and	#$ffffff,r0,r0
 	asl	#24,r10
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 {	pad
 	or	r10,r0
 }
@@ -5215,6 +5229,7 @@
 	rts
 	add	#16,r31
 	nop
+StartupCB:
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
@@ -5243,6 +5258,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOInitStreamingAudio:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5274,7 +5290,7 @@
 	st_s	r13,(r29)
 {	pad
 	pad
-	jsr	$800dcbe6,nop
+	jsr	$800dcbe6,nop	; WaitSetSemaphore
 }
 	jsr	$800dcaf8,nop
 	mv_s	#$800edcc0,r10
@@ -5291,13 +5307,13 @@
 	jsr	$800dcb36
 	st_s	r29,(r15)
 	st_s	r12,(r28)
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 	ld_s	(r15),r2
 	nop
 	jsr	$800de860
 	mv_s	r13,r1
 	mv_s	r12,r0
-	jsr	$80000050,nop
+	jsr	$80000050,nop	; _synccache
 	mv_s	r16,r0
 {	pad
 	pad
@@ -5313,6 +5329,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOSetupExternalStreamFeeder:
 	sub	#16,r31
 {	pad
 	pad
@@ -5329,6 +5346,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOSetupStreamingAudio:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5376,7 +5394,7 @@
 	ld_s	(r9),r1
 	ld_s	(r11),r2
 	nop
-	jsr	$800dcd4e,nop
+	jsr	$800dcd4e,nop	; MyMediaRead
 {	pad
 	mv_s	r28,r0
 }
@@ -5386,6 +5404,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOSetStreamingAudioLooping:
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
@@ -5399,6 +5418,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOStreamingAudioStatus:
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
@@ -5410,6 +5430,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOGetStreamingAudioInfo:
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
@@ -5431,6 +5452,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOStartStreamingAudio:
 	ld_s	rz,r29
 {	pad
 	sub	#16,r31
@@ -5456,21 +5478,21 @@
 	nop
 	cmp	#1,r10
 	bra	ne,$800dd89c,nop
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 {	pad
 	pad
 	nop
 }
 	mv_s	#$800e510c,r28
 	ld_s	(r28),r10
-	jsr	$800dcbae
+	jsr	$800dcbae	; ReadScalar
 	nop
 	add	#4,r10,r0
 	ld_s	(r28),r28
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	or	#1,<>#-7,r0
 	add	#4,r28,r1
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 	mv_s	#$800f4584,r11
 	mv_s	#2,r10
 	st_s	r10,(r11)
@@ -5481,6 +5503,7 @@
 	rts
 	add	#16,r31
 	nop
+AUDIOStopStreamingAudio:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5492,11 +5515,11 @@
 	pad
 	st_v	v3,(r31)
 }
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	mv_s	#$800e510c,r28
-	mv_s	#$800dcb74,r13
+	mv_s	#$800dcb74,r13	; WriteScalar
 	ld_s	(r28),r10
-	jsr	$800dcbae
+	jsr	$800dcbae	; ReadScalar
 	nop
 	add	#4,r10,r0
 	mv_s	#$800edcc0,r10
@@ -5510,7 +5533,7 @@
 	jsr	(r13)
 	mv_s	r12,r0
 	add	#4,r28,r1
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 	mv_s	#$800f4584,r11
 	mv_s	#1,r10
 {	pad
@@ -5525,6 +5548,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMGetUsedVoices:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -5534,35 +5558,37 @@
 	mv_s	#$800e510c,r10
 	ld_s	(r10),r0
 	nop
-	jsr	$800dcbae,nop
+	jsr	$800dcbae,nop	; ReadScalar
 	ld_v	(r31),v7
 	nop
 	st_s	r29,rz
 	rts
 	add	#16,r31
 	nop
+PCMEchoFeedback:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
 }
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	nop
 	mv_s	r0,r28
 	mv_s	#$800e510c,r10
 {	pad
 	ld_s	(r10),r10
 }
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	mv_s	r28,r0
 	add	#44,r10,r1
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 	ld_v	(r31),v7
 	nop
 	st_s	r29,rz
 	rts
 	add	#16,r31
 	nop
+PCMEnableGlobalFeature:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5570,11 +5596,11 @@
 }
 	sub	#16,r31
 	st_v	v3,(r31)
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	mv_s	r0,r28
 	mv_s	#$800e510c,r12
 	ld_s	(r12),r10
-	jsr	$800dcbae
+	jsr	$800dcbae	; ReadScalar
 	add	#4,r10,r0
 	neg	r28
 	ld_s	(r12),r12
@@ -5582,10 +5608,10 @@
 {	pad
 	mv_s	#1,r10
 }
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	add	#4,r12,r1
 	or	r10,>>r28,r0
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	pad
 	ld_v	(r31),v3
 	add	#16,r31
@@ -5596,6 +5622,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMDisableGlobalFeature:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5605,21 +5632,21 @@
 {	pad
 	st_v	v3,(r31)
 }
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	mv_s	r0,r28
 	mv_s	#$800e510c,r12
 	ld_s	(r12),r10
-	jsr	$800dcbae
+	jsr	$800dcbae	; ReadScalar
 	add	#4,r10,r0
 	neg	r28
 	mv_s	#1,r10
 	ld_s	(r12),r12
 	ls	>>r28,r10,r10
 	eor	#-1,r10
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	add	#4,r12,r1
 	and	r10,r0
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -5629,6 +5656,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMPlaySample:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -5650,7 +5678,7 @@
 	bra	gt,$800ddb32
 	mv_s	r3,r17
 	mv_s	r4,r16
-	jsr	$800dccf6
+	jsr	$800dccf6	; GetFreeVoice
 	sub	#4,r30,r14
 	mv_s	r14,r0
 	cmp	#0,r13
@@ -5659,7 +5687,7 @@
 	pad
 	mv_s	r0,r13
 }
-	jsr	$800ddd7e
+	jsr	$800ddd7e	; PCMVoiceOff
 	nop
 	mv_s	r13,r0
 	cmp	#0,r28
@@ -5764,7 +5792,7 @@
 	st_s	r17,(r29)
 	mv_s	#128,r10
 	mv_s	#129,r10
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	nop
 	st_s	r10,(r0)
 	jsr	$800dcaae
@@ -5781,10 +5809,10 @@
 	pad
 	nop
 }
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	or	r11,r0
 	st_s	r0,(r14)
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 	mv_s	r13,r0
 {	pad
 	pad
@@ -5800,6 +5828,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMVoiceOn:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5844,7 +5873,7 @@
 	st_s	r17,(r12)
 	st_s	r18,(r11)
 	mv_s	r12,r2
-	jsr	$800ddad4
+	jsr	$800ddad4	; PCMPlaySample
 	mv_s	r19,r3
 	mv_s	#-1,r0
 {	ld_v	(r31),v4
@@ -5859,6 +5888,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMVoiceOff:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5869,21 +5899,21 @@
 	mv_s	r0,r12
 	cmp	#30,r12
 	bra	hi,$800dddd4,nop
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	nop
 	mv_s	#$800e510c,r28
 	ld_s	(r28),r0
 	nop
-	jsr	$800dcbae,nop
+	jsr	$800dcbae,nop	; ReadScalar
 	sub	r12,#0,r11
 	mv_s	#1,r10
 	ls	>>r11,r10,r10
 	ld_s	(r28),r1
 	nop
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	eor	#-1,r10
 	and	r10,r0
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -5893,6 +5923,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMPause:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5905,12 +5936,12 @@
 	bra	hi,$800dde74
 	nop
 	mv_s	r1,r12
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	nop
 	mv_s	#$800e510c,r13
 	ld_s	(r13),r0
 	nop
-	jsr	$800dcbae,nop
+	jsr	$800dcbae,nop	; ReadScalar
 	cmp	#0,r12
 	bra	ne,$800dde4a
 	sub	r28,#0,r10
@@ -5937,8 +5968,8 @@
 	st_s	r10,(r29)
 	ld_s	(r13),r1
 	nop
-	jsr	$800dcb74,nop
-	jsr	$800dcc7c,nop
+	jsr	$800dcb74,nop	; WriteScalar
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -5948,6 +5979,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMVoiceModify:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -5963,7 +5995,7 @@
 	bra	hi,$800ddeea
 	mv_s	r2,r14
 	mv_s	r3,r15
-	jsr	$800dcbe6
+	jsr	$800dcbe6	; WaitSetSemaphore
 	nop
 	mv_s	#96,r28
 	mul	r12,r28,>>acshift,r28
@@ -5971,14 +6003,14 @@
 	ld_s	(r10),r10
 	add	#48,r28
 	add	r10,r28
-	jsr	$800dcbae
+	jsr	$800dcbae	; ReadScalar
 	add	r13,>>#-2,r28
 	mv_s	r28,r0
 	and	r14,r0
-	jsr	$800dcb74
+	jsr	$800dcb74	; WriteScalar
 	mv_s	r28,r1
 	or	r15,r0
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -5988,13 +6020,14 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetVolume:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
 }
 	mv_s	r1,r3
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	mv_s	#23,r1
 	mv_s	#0,r2
 	ld_v	(r31),v7
@@ -6003,13 +6036,14 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetEchoAmount:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
 	copy	r31,r30
 }
 	mv_s	r1,r3
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	mv_s	#22,r1
 	mv_s	#0,r2
 	ld_v	(r31),v7
@@ -6018,6 +6052,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetDistortionAmount:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6028,7 +6063,7 @@
 	pad
 	mv_s	r1,r3
 }
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	mv_s	#7,r1
 	mv_s	#0,r2
 	ld_v	(r31),v7
@@ -6037,6 +6072,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetFilter:
 	ld_s	rz,r29
 {	pad
 	sub	#16,r31
@@ -6056,7 +6092,7 @@
 	pad
 	mv_s	r3,r14
 }
-	jsr	$800dcbe6,nop
+	jsr	$800dcbe6,nop	; WaitSetSemaphore
 	jsr	$800dca66
 	nop
 	mv_s	r28,r0
@@ -6075,7 +6111,7 @@
 }
 	add	#56,r11
 	st_s	r14,(r11)
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -6085,6 +6121,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMEnableFeature:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6093,7 +6130,7 @@
 	neg	r1
 	mv_s	#1,r3
 	ls	>>r1,r3,r3
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	mv_s	#-1,r2
 	mv_s	#6,r1
 	ld_v	(r31),v7
@@ -6102,6 +6139,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMDisableFeature:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6111,7 +6149,7 @@
 	mv_s	#1,r2
 	ls	>>r1,r2,r2
 	mv_s	#0,r3
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	eor	#-1,r2
 	mv_s	#6,r1
 	ld_v	(r31),v7
@@ -6120,6 +6158,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetLFO:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6132,7 +6171,7 @@
 	bra	hi,$800de0c8
 	mv_s	r1,r13
 	mv_s	r2,r12
-	jsr	$800dcbe6,nop
+	jsr	$800dcbe6,nop	; WaitSetSemaphore
 	jsr	$800dca66
 	nop
 	mv_s	r28,r0
@@ -6153,7 +6192,7 @@
 	pad
 	st_s	r13,(r11)
 }
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -6163,6 +6202,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetPanLR:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6173,7 +6213,7 @@
 	lsr	#31,r3,r10
 	mv_s	#20,r1
 	add	r10,r3
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	asr	#1,r3
 	add	#$20000000,r3
 	ld_v	(r31),v7
@@ -6182,6 +6222,7 @@
 	rts
 	add	#16,r31
 	nop
+PCMSetPanFB:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -6192,7 +6233,7 @@
 	mv_s	#0,r2
 	add	r1,r3
 	asr	#1,r3
-	jsr	$800dde88
+	jsr	$800dde88	; PCMVoiceModify
 	mv_s	#21,r1
 	add	#$20000000,r3
 	ld_v	(r31),v7
@@ -6215,7 +6256,7 @@
 	bra	hi,$800de1b4
 	nop
 	mv_s	r1,r12
-	jsr	$800dcbe6,nop
+	jsr	$800dcbe6,nop	; WaitSetSemaphore
 	jsr	$800dca66
 	nop
 {	pad
@@ -6237,7 +6278,7 @@
 	jsr	$800dcaae
 	asl	#16,r10
 	st_s	r10,(r29)
-	jsr	$800dcc7c,nop
+	jsr	$800dcc7c,nop	; ClearSemaphore
 {	ld_v	(r31),v3
 	add	#16,r31
 }
@@ -6270,7 +6311,7 @@
 {	pad
 	push	v7,rz
 }
-	jsr	$800dcea6,nop
+	jsr	$800dcea6,nop	; NISECommRecvISRCore
 	pop	v7,rz
 	nop
 	rts
@@ -6283,6 +6324,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+__do_global_dtors:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6316,6 +6358,7 @@
 	rts
 	add	#16,r31
 	nop
+__do_global_ctors:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6367,6 +6410,7 @@
 	rts
 	add	#16,r31
 	nop
+__main:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -6377,7 +6421,7 @@
 	nop
 	cmp	#0,r10
 	bra	ne,$800de30c,nop
-	jsr	$800de26e
+	jsr	$800de26e	; __do_global_ctors
 	mv_s	#1,r10
 	st_s	r10,(r11)
 	ld_v	(r31),v7
@@ -6458,6 +6502,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+bget:
 {	mv_s	r0,r11
 	sub	#16,r31
 }
@@ -6537,12 +6582,13 @@
 }
 	nop
 	add	#16,r31
+bgetz:
 	ld_s	rz,r29
 {	pad
 	pad
 	sub	#16,r31
 }
-{	jsr	$800de3c0,nop
+{	jsr	$800de3c0,nop	; bget
 	st_v	v7,(r31)
 	copy	r31,r30
 }
@@ -6578,6 +6624,7 @@
 {	rts	nop
 	add	#16,r31
 }
+bgetr:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -6585,7 +6632,7 @@
 	sub	#16,r31
 }
 	st_v	v3,(r31)
-{	jsr	$800de3c0
+{	jsr	$800de3c0	; bget
 	mv_s	r1,r12
 }
 	mv_s	r0,r13
@@ -6607,7 +6654,7 @@
 	jsr	$800de760
 	mv_s	r13,r1
 	mv_s	r28,r0
-{	jsr	$800de54c,nop
+{	jsr	$800de54c,nop	; brel
 	mv_s	r13,r0
 }
 	mv_s	r28,r0
@@ -6620,6 +6667,7 @@
 {	rts	nop
 	add	#16,r31
 }
+brel:
 	sub	#16,r31
 {	sub	#8,r0,r6
 	st_v	v7,(r31)
@@ -6694,6 +6742,7 @@
 }
 	nop
 	add	#16,r31
+bpool:
 	sub	#16,r31
 	st_v	v7,(r31)
 	mv_s	#0,r10
@@ -6727,7 +6776,7 @@
 {	pad
 	st_s	r1,(r29)
 }
-{	mv_s	#$80000000,r10
+{	mv_s	#$80000000,r10	; _CommSend
 	add	#4,r29,r8
 }
 	st_s	r10,(r8)
@@ -6737,6 +6786,7 @@
 }
 	nop
 	add	#16,r31
+malloc:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -6753,7 +6803,7 @@
 	mv_s.x	#16,r12
 	cmp	#16,r12
 {	bra	hi,$800de6a0,nop
-	mv_s	#$800de948,r28
+	mv_s	#$800de948,r28	; set_heaptop
 }
 {	jsr	(r28),nop
 	mv_s	r10,r0
@@ -6764,19 +6814,19 @@
 	pad
 	sub	#$800f9b00,r12
 }
-{	jsr	$800de900,nop
+{	jsr	$800de900,nop	; sbrk
 	mv_s	r12,r0
 }
 	cmp	#0,r0
 	bra	eq,$800de6ca,nop
-{	jsr	$800de5f6,nop
+{	jsr	$800de5f6,nop	; bpool
 	mv_s	r12,r1
 }
 	mv_s	#1,r10
 {	pad
 	st_s	r10,(r14)
 }
-{	jsr	$800de3c0,nop
+{	jsr	$800de3c0,nop	; bget
 	mv_s	r13,r0
 }
 {	ld_v	(r31),v3
@@ -6788,9 +6838,10 @@
 {	rts	nop
 	add	#16,r31
 }
+free:
 	ld_s	rz,r29
 	sub	#16,r31
-{	jsr	$800de54c,nop
+{	jsr	$800de54c,nop	; brel
 	st_v	v7,(r31)
 	copy	r31,r30
 }
@@ -6800,11 +6851,12 @@
 {	rts	nop
 	add	#16,r31
 }
+realloc:
 	ld_s	rz,r29
 {	pad
 	sub	#16,r31
 }
-{	jsr	$800de4de,nop
+{	jsr	$800de4de,nop	; bgetr
 	st_v	v7,(r31)
 	copy	r31,r30
 }
@@ -7044,6 +7096,7 @@
 	nop
 	add	#16,r31
 	add	r0,r0
+sbrk:
 	mv_s	#$800f45c4,r1
 	ld_s	(r1),r2
 	nop
@@ -7066,11 +7119,13 @@
 	rts
 	mv_s	#0,r0
 	nop
+set_heaptop:
 	mv_s	#$800f45c8,r1
 	ld_s	(r1),r2
 	rts
 	st_s	r0,(r1)
 	mv_s	r2,r0
+get_heaptop:
 	mv_s	#$800f45c4,r1
 	rts
 	ld_s	(r1),r0
@@ -7090,6 +7145,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+strcmp:
 	sub	#16,r31
 	st_v	v7,(r31)
 	ld_b	(r0),r10
@@ -7132,6 +7188,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+strcpy:
 	sub	#16,r31
 	st_v	v7,(r31)
 	mv_s	r0,r8
@@ -7191,6 +7248,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+strncmp:
 	sub	#16,r31
 	st_v	v7,(r31)
 {	mv_s	r2,r0
@@ -7231,6 +7289,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+strncpy:
 	sub	#16,r31
 	st_v	v7,(r31)
 	mv_s	r0,r8
@@ -7287,6 +7346,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+vsprintf:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -7319,7 +7379,7 @@
 {	sub	#68,r30,r10
 	ld_s	(r9),r29
 }
-{	jsr	$800ded96
+{	jsr	$800ded96	; vfprintf
 	sub	#4,r30,r11
 	st_s	r8,(r10)
 }
@@ -7356,6 +7416,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+__sprint:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -7376,7 +7437,7 @@
 {	bra	eq,$800dec3c,nop
 	add	#4,r28,r10
 }
-	jsr	$800e1000,nop
+	jsr	$800e1000,nop	; __sfvwrite
 {	bra	$800dec40
 	mv_s	#0,r10
 }
@@ -7396,6 +7457,7 @@
 {	rts	nop
 	add	#16,r31
 }
+__sbprintf:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -7464,7 +7526,7 @@
 {	st_s	r7,(r10)
 	sub	#64,r30,r11
 }
-{	jsr	$800ded96
+{	jsr	$800ded96	; vfprintf
 	mv_s	#0,r8
 }
 	st_s	r8,(r11)
@@ -7507,6 +7569,7 @@
 {	rts	nop
 	add	#16,r31
 }
+vfprintf:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -7548,7 +7611,7 @@
 	mv_s	r1,r23
 	sub	#16,r31
 }
-{	jsr	$800e14e8
+{	jsr	$800e14e8	; localeconv
 	st_v	v6,(r31)
 }
 	mv_s	r2,r28
@@ -7580,7 +7643,7 @@
 	bra	ne,$800dee60
 	add	#12,r23,r11
 	mv_s	r11,r29
-	jsr	$800e0f4c,nop
+	jsr	$800e0f4c,nop	; __sinit
 	add	#12,r23,r11
 {	pad
 	pad
@@ -7637,7 +7700,7 @@
 	mv_s	#0,r10
 	sub	#20,r30,r8
 }
-{	jsr	$800dec52
+{	jsr	$800dec52	; __sbprintf
 	mv_s	r23,r0
 }
 	mv_s	r28,r1
@@ -7681,7 +7744,7 @@
 	sub	#488,r30,r10
 	ld_s	(r10),r10
 	nop
-	mv_s	#$800e17c0,r11
+	mv_s	#$800e17c0,r11	; mbtowc
 {	jsr	(r11)
 	mv_s	r27,r1
 }
@@ -7724,7 +7787,7 @@
 }
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	pad
 	nop
@@ -8074,7 +8137,7 @@
 	pad
 	mv_s	#0,r3
 }
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	ld_s	(r11),r11
 }
 	nop
@@ -8140,7 +8203,7 @@
 	sub	#444,r30,r28
 }
 {	pad
-	jsr	$800e0694
+	jsr	$800e0694	; cvt
 	mv_s	r15,r2
 	or	#1,<>#-8,r22
 }
@@ -8181,7 +8244,7 @@
 	ld_s	(r28),r28
 	sub	#444,r30,r10
 	sub	#1,r28,r11
-{	jsr	$800e0840
+{	jsr	$800e0840	; exponent
 	st_s	r11,(r10)
 }
 {	mv_s	r20,r2
@@ -8535,7 +8598,7 @@
 }
 	mv_s	#$ffffff,r12
 	mv_s	r28,r0
-	jsr	$800e5080
+	jsr	$800e5080	; __umodsi3
 	nop
 {	mv_s	#10,r1
 	sub	#1,r14
@@ -8545,7 +8608,7 @@
 }
 	asl	#3,r14,r29
 	and	r12,<>r29,r10
-{	jsr	$800e5094
+{	jsr	$800e5094	; __udivsi3
 	mv_s	#10,r1
 	asl	#24,r11
 }
@@ -8727,7 +8790,7 @@
 	st_s	r10,(r28)
 	sub	#496,r30,r6
 	sub	#500,r30,r9
-{	jsr	$800dec00
+{	jsr	$800dec00	; __sprint
 	st_s	r8,(r6)
 }
 	st_s	r29,(r9)
@@ -8766,7 +8829,7 @@
 {	st_s	r10,(r26)
 	copy	r16,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -8831,7 +8894,7 @@
 	bra	le,$800dfbcc
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -8888,7 +8951,7 @@
 	st_s	r10,(r28)
 	add	#8,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -8915,7 +8978,7 @@
 }
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -8966,7 +9029,7 @@
 	st_s	r10,(r28)
 	add	#8,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -8993,7 +9056,7 @@
 }
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9036,7 +9099,7 @@
 	add	#4,r11
 	mv_s	#0,r2
 	mv_s	#0,r3
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	ld_s	(r11),r11
 }
 	nop
@@ -9070,7 +9133,7 @@
 {	pad
 	st_s	r11,(r26)
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9111,7 +9174,7 @@
 	bra	le,$800dfe94
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	nop
 }
@@ -9157,7 +9220,7 @@
 	st_s	r10,(r28)
 	add	#8,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9205,7 +9268,7 @@
 	bra	le,$800dff74
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	nop
 }
@@ -9235,7 +9298,7 @@
 {	pad
 	st_s	r11,(r26)
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9275,7 +9338,7 @@
 {	st_s	r10,(r28)
 	add	#8,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9308,7 +9371,7 @@
 }
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	pad
 	nop
@@ -9367,7 +9430,7 @@
 	pad
 	st_s	r10,(r26)
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9410,7 +9473,7 @@
 {	st_s	r10,(r28)
 	add	#8,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9441,7 +9504,7 @@
 }
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	pad
 	nop
@@ -9486,7 +9549,7 @@
 	bra	le,$800e0220
 	st_s	r11,(r25)
 	st_s	r10,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9515,7 +9578,7 @@
 {	st_s	r10,(r26)
 	add	r6,r14
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9583,7 +9646,7 @@
 	bra	le,$800e032c
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9606,7 +9669,7 @@
 	pad
 	mv_s	#0,r3
 }
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	ld_s	(r9),r9
 }
 	nop
@@ -9668,7 +9731,7 @@
 {	st_s	r10,(r28)
 	add	#8,r13
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9710,7 +9773,7 @@
 	bra	le,$800e0454
 	st_s	r11,(r25)
 	st_s	r10,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	nop
 }
@@ -9743,7 +9806,7 @@
 	bra	le,$800e04ac
 	st_s	r10,(r25)
 	st_s	r11,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9802,7 +9865,7 @@
 	add	#8,r13
 }
 	sub	#496,r30,r10
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	st_s	r8,(r10)
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9828,7 +9891,7 @@
 }
 	st_s	r11,(r25)
 	st_s	r10,(r26)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9866,7 +9929,7 @@
 	bra	eq,$800e05f4
 	mv_s	r6,r29
 	st_s	r29,(r12)
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 {	pad
 	nop
 }
@@ -9892,7 +9955,7 @@
 {	bra	eq,$800e0636,nop
 	mv_s	#0,r10
 }
-	jsr	$800dec00
+	jsr	$800dec00	; __sprint
 	nop
 {	sub	#20,r30,r1
 	mv_s	r23,r0
@@ -9939,6 +10002,7 @@
 {	rts	nop
 	add	#16,r31
 }
+cvt:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -9984,7 +10048,7 @@
 {	mv_s	#2,r15
 	add	#1,r16
 }
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	mv_s	#0,r3
 }
 	mv_s	#0,r2
@@ -10024,7 +10088,7 @@
 {	mv_s	r12,r0
 	sub	#8,r30,r6
 }
-{	jsr	$800e0b40
+{	jsr	$800e0b40	; __dtoa
 	mv_s	r15,r2
 	copy	r6,r18
 }
@@ -10055,7 +10119,7 @@
 	pad
 	bra	ne,$800e07bc,nop
 }
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	mv_s	#0,r3
 }
 	mv_s	#0,r2
@@ -10070,7 +10134,7 @@
 	ld_s	(r17),r17
 	nop
 	add	r17,r28
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	mv_s	#0,r3
 }
 	mv_s	#0,r2
@@ -10120,6 +10184,7 @@
 {	rts	nop
 	add	#16,r31
 }
+exponent:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -10176,7 +10241,7 @@
 	add	#2,r14,r12
 }
 	mv_s	#$ffffff,r15
-	jsr	$800e4da0
+	jsr	$800e4da0	; __modsi3
 	mv_s	r13,r0
 {	mv_s	#10,r1
 	sub	#1,r28
@@ -10187,7 +10252,7 @@
 }
 	asl	#3,r28,r29
 	and	r15,<>r29,r10
-{	jsr	$800e4db0
+{	jsr	$800e4db0	; __divsi3
 	mv_s	#10,r1
 	asl	#24,r11
 }
@@ -10306,7 +10371,7 @@
 {	bra	ne,$800e0a18,nop
 	add	#12,r28,r10
 }
-	jsr	$800e0f4c,nop
+	jsr	$800e0f4c,nop	; __sinit
 	add	#12,r28,r10
 	ld_s	(r10),r11
 {	pad
@@ -10424,6 +10489,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+__dtoa:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -10510,7 +10576,7 @@
 	bra	ne,$800e0c1a
 	add	#12,r13,r10
 	mv_s	r10,r15
-	jsr	$800e0f4c,nop
+	jsr	$800e0f4c,nop	; __sinit
 	add	#12,r13,r10
 	mv_s	r10,r15
 	ld_s	(r10),r10
@@ -10618,7 +10684,7 @@
 	and	r11,r10
 	or	r1,r10
 	st_s	r10,(r8)
-{	mv_s	#$800e18e0,r7
+{	mv_s	#$800e18e0,r7	; __sread
 	add	#16,r0,r9
 }
 {	pad
@@ -10635,11 +10701,11 @@
 {	st_s	r0,(r10)
 	add	#36,r0,r8
 }
-	mv_s	#$800e1944,r4
+	mv_s	#$800e1944,r4	; __swrite
 {	st_s	r7,(r8)
 	add	#40,r0,r9
 }
-	mv_s	#$800e19cc,r10
+	mv_s	#$800e19cc,r10	; __sseek
 {	st_s	r4,(r9)
 	add	#44,r0,r29
 }
@@ -10657,6 +10723,7 @@
 }
 	nop
 	add	#16,r31
+__sfmoreglue:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -10702,6 +10769,7 @@
 {	rts	nop
 	add	#16,r31
 }
+__sfp:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -10717,7 +10785,7 @@
 	bra	ne,$800e0e20
 	add	#512,r12,r28
 	add	#4,r28,r11
-	jsr	$800e0f4c,nop
+	jsr	$800e0f4c,nop	; __sinit
 	add	#4,r28,r11
 	add	#8,r28,r10
 {	bra	$800e0e44
@@ -10740,7 +10808,7 @@
 	nop
 	cmp	#0,r10
 	bra	ne,$800e0e68,nop
-	jsr	$800e0d7e
+	jsr	$800e0d7e	; __sfmoreglue
 	mv_s	r12,r0
 	mv_s	#4,r1
 	cmp	#0,r0
@@ -10811,6 +10879,7 @@
 {	rts	nop
 	add	#16,r31
 }
+_cleanup_r:
 	ld_s	rz,r29
 {	jsr	$800e1380
 	sub	#16,r31
@@ -10825,12 +10894,13 @@
 {	rts	nop
 	add	#16,r31
 }
+_cleanup:
 	ld_s	rz,r29
 	sub	#16,r31
 	mv_s	#$800f48f0,r10
 	st_v	v7,(r31)
 {	pad
-	jsr	$800e0f00,nop
+	jsr	$800e0f00,nop	; _cleanup_r
 	ld_s	(r10),r0
 	copy	r31,r30
 }
@@ -10840,10 +10910,11 @@
 {	rts	nop
 	add	#16,r31
 }
+__sinit:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
-{	mv_s	#$800e0f00,r10
+{	mv_s	#$800e0f00,r10	; _cleanup_r
 	copy	r31,r30
 }
 {	mv_s	r0,r28
@@ -10914,6 +10985,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+__sfvwrite:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -11346,6 +11418,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+_setlocale_r:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -11360,7 +11433,7 @@
 }
 	mv_s	r0,r13
 	mv_s	r1,r14
-	mv_s	#$800de980,r12
+	mv_s	#$800de980,r12	; strcmp
 	jsr	(r12)
 	mv_s	r28,r0
 	mv_s	#$800f520c,r1
@@ -11406,13 +11479,14 @@
 {	mv_s	#$800f51d4,r0
 	add	#16,r31
 }
+setlocale:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
 	mv_s	r0,r10
 	mv_s	#$800f48f0,r11
 	ld_s	(r11),r0
-	jsr	$800e1420
+	jsr	$800e1420	; _setlocale_r
 	mv_s	r1,r2
 {	mv_s	r10,r1
 	copy	r31,r30
@@ -11423,6 +11497,7 @@
 {	rts	nop
 	add	#16,r31
 }
+localeconv:
 	ld_s	rz,r29
 	sub	#16,r31
 	mv_s	#$800f48f0,r10
@@ -11526,7 +11601,7 @@
 	add	#44,r28,r10
 	ld_s	(r10),r10
 	nop
-	cmp	#$800e19cc,r10
+	cmp	#$800e19cc,r10	; __sseek
 {	bra	ne,$800e1636,nop
 	add	#12,r28,r10
 }
@@ -11586,7 +11661,7 @@
 	st_s	r8,(r10)
 	ld_s	(r15),r15
 	nop
-	mv_s	#$800e0f00,r10
+	mv_s	#$800e0f00,r10	; _cleanup_r
 	add	#96,r15,r11
 	st_s	r10,(r11)
 	ld_s	(r12),r11
@@ -11643,7 +11718,7 @@
 	add	r0,r0
 	add	r0,r0
 	ld_s	rz,r29
-{	jsr	$800de658
+{	jsr	$800de658	; malloc
 	sub	#16,r31
 }
 	st_v	v7,(r31)
@@ -11657,7 +11732,7 @@
 	add	#16,r31
 }
 	ld_s	rz,r29
-{	jsr	$800de6dc
+{	jsr	$800de6dc	; free
 	sub	#16,r31
 }
 	st_v	v7,(r31)
@@ -11672,7 +11747,7 @@
 }
 	ld_s	rz,r29
 	sub	#16,r31
-{	jsr	$800de6fa
+{	jsr	$800de6fa	; realloc
 	st_v	v7,(r31)
 }
 	mv_s	r1,r0
@@ -11701,6 +11776,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+mbtowc:
 	sub	#16,r31
 	cmp	#0,r1
 	bra	ne,$800e17d4
@@ -11829,6 +11905,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+__sread:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -11843,7 +11920,7 @@
 	pad
 	ld_s	(r11),r1
 }
-	jsr	$800e362c
+	jsr	$800e362c	; _read_r
 	mv_s	r2,r3
 {	mv_s	r29,r2
 	copy	r31,r30
@@ -11867,6 +11944,7 @@
 {	rts	nop
 	add	#16,r31
 }
+__swrite:
 	ld_s	rz,r29
 	sub	#16,r31
 {	st_v	v7,(r31)
@@ -11893,7 +11971,7 @@
 	add	#16,r28,r10
 }
 	ld_s	(r10),r1
-	jsr	$800e35da
+	jsr	$800e35da	; _lseek_r
 	mv_s	#0,r2
 	mv_s	#2,r3
 	ld_s	(r12),r11
@@ -11906,7 +11984,7 @@
 	add	#88,r28,r10
 }
 	ld_s	(r10),r0
-	jsr	$800e3674
+	jsr	$800e3674	; _write_r
 	mv_s	r13,r2
 	mv_s	r14,r3
 {	pad
@@ -11919,6 +11997,7 @@
 {	rts	nop
 	add	#16,r31
 }
+__sseek:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -11930,7 +12009,7 @@
 	add	#16,r28,r11
 }
 	ld_s	(r11),r1
-	jsr	$800e35da
+	jsr	$800e35da	; _lseek_r
 	mv_s	r2,r3
 {	mv_s	r29,r2
 	copy	r31,r30
@@ -11974,7 +12053,7 @@
 	pad
 	nop
 }
-{	jsr	$800e3592,nop
+{	jsr	$800e3592,nop	; _close_r
 	mv_s	r31,r30
 }
 	ld_v	(r31),v7
@@ -12035,7 +12114,7 @@
 	pad
 	ld_s	(r17),r10
 }
-	jsr	$800e5094
+	jsr	$800e5094	; __udivsi3
 	mv_s	r13,r20
 {	add	#1,r10,r1
 	mv_s	r12,r15
@@ -12043,7 +12122,7 @@
 	mv_s	r0,r16
 	cmp	#0,r16
 {	bra	eq,$800e1bae,nop
-	mv_s	#$800e4038,r3
+	mv_s	#$800e4038,r3	; __mcmp
 }
 	mv_s	#0,r7
 {	mv_s	r7,r4
@@ -12285,7 +12364,7 @@
 	ls	>>r11,r8,r8
 	add	#8,r9,r10
 	st_s	r8,(r10)
-{	jsr	$800e386c
+{	jsr	$800e386c	; _Bfree
 	ld_s	(r28),r1
 }
 	nop
@@ -12294,7 +12373,7 @@
 	st_s	r10,(r28)
 	ld_s	(r24),r11
 	nop
-	and	#$80000000,r11,r10
+	and	#$80000000,r11,r10	; _CommSend
 	cmp	#0,r10
 {	bra	eq,$800e1d5e,nop
 	and	#-2,<>#1,r11
@@ -12312,7 +12391,7 @@
 {	pad
 	pad
 	bra	ne,$800e1e00,nop
-	mv_s	#$800e4c40,r10
+	mv_s	#$800e4c40,r10	; __cmpdf2
 }
 {	mv_s	#$270f,r10
 	sub	#28,r30,r29
@@ -12398,7 +12477,7 @@
 	pad
 	ld_s	(r2),r2
 }
-{	jsr	$800e441a
+{	jsr	$800e441a	; _d2b
 	ld_s	(r24),r1
 }
 	nop
@@ -12459,7 +12538,7 @@
 }
 	sub	#32,r18,r11
 	ls	>>r11,r29,r12
-	mv_s	#$800e4e60,r28
+	mv_s	#$800e4e60,r28	; __floatsidf
 {	jsr	(r28),nop
 	mv_s	r12,r0
 }
@@ -12472,7 +12551,7 @@
 	mv_s	#1,r8
 }
 	mv_s	#0,r3
-	mv_s	#$800e4ac0,r10
+	mv_s	#$800e4ac0,r10	; __adddf3
 {	pad
 	pad
 	jsr	(r10),nop
@@ -12492,8 +12571,8 @@
 {	jsr	(r10)
 	mv_s	#$3ff80000,r2
 }
-	mv_s	#$800e4ee0,r28
-	mv_s	#$800e4de0,r15
+	mv_s	#$800e4ee0,r28	; __muldf3
+	mv_s	#$800e4de0,r15	; __fixdfsi
 {	pad
 	mv_s	#$636f4361,r3
 }
@@ -12501,15 +12580,15 @@
 	mv_s	#$3fd287a7,r2
 }
 	mv_s	r28,r27
-	mv_s	#$800e4c40,r14
-	mv_s	#$800e4ac0,r9
+	mv_s	#$800e4c40,r14	; __cmpdf2
+	mv_s	#$800e4ac0,r9	; __adddf3
 {	pad
 	mv_s	#$8b60c8b3,r3
 }
 {	jsr	(r9),nop
 	mv_s	#$3fc68a28,r2
 }
-	mv_s	#$800e4e60,r10
+	mv_s	#$800e4e60,r10	; __floatsidf
 	jsr	(r10)
 	mv_s	r0,r12
 {	mv_s	r18,r0
@@ -12519,7 +12598,7 @@
 {	jsr	(r28),nop
 	mv_s	#$3fd34413,r2
 }
-	mv_s	#$800e4ac0,r11
+	mv_s	#$800e4ac0,r11	; __adddf3
 	jsr	(r11)
 {	mv_s	r0,r2
 	copy	r1,r3
@@ -12550,12 +12629,12 @@
 {	sub	#56,r30,r8
 	mv_s	#1,r10
 }
-	mv_s	#$800e4e60,r29
+	mv_s	#$800e4e60,r29	; __floatsidf
 {	jsr	(r29),nop
 	mv_s	r21,r0
 }
 {	pad
-	jsr	$800e4c40
+	jsr	$800e4c40	; __cmpdf2
 }
 {	mv_s	r0,r2
 	copy	r1,r3
@@ -12577,7 +12656,7 @@
 	asl	#3,r21,r10
 	add	#$800f5248,r10
 {	add	#4,r10,r3
-	mv_s	#$800e4c40,r11
+	mv_s	#$800e4c40,r11	; __cmpdf2
 }
 	ld_s	(r3),r3
 {	ld_s	(r24),r0
@@ -12789,7 +12868,7 @@
 	st_s	r11,(r29)
 {	pad
 	pad
-	mv_s	#$800e37c0,r9
+	mv_s	#$800e37c0,r9	; _Balloc
 }
 {	jsr	(r9)
 	ld_s	(r1),r1
@@ -12845,7 +12924,7 @@
 	ld_s	(r17),r17
 }
 	nop
-	mv_s	#$800e4ca0,r15
+	mv_s	#$800e4ca0,r15	; __divdf3
 	mv_s	#$800f5330,r10
 	add	#4,r10,r3
 	ld_s	(r3),r3
@@ -12988,7 +13067,7 @@
 	cmp	#0,r10
 }
 {	bra	eq,$800e24a8,nop
-	mv_s	#$800e4c40,r11
+	mv_s	#$800e4c40,r11	; __cmpdf2
 }
 	add	#4,r24,r1
 	ld_s	(r1),r1
@@ -13002,7 +13081,7 @@
 	nop
 	cmp	#0,r0
 {	bra	ge,$800e24ae,nop
-	mv_s	#$800e4e60,r9
+	mv_s	#$800e4e60,r9	; __floatsidf
 }
 	cmp	#0,r26
 {	bra	le,$800e24ae,nop
@@ -13040,7 +13119,7 @@
 {	st_s	r1,(r10)
 	sub	#4,r10
 }
-	mv_s	#$800e4e60,r9
+	mv_s	#$800e4e60,r9	; __floatsidf
 {	jsr	(r9),nop
 	mv_s	r14,r0
 }
@@ -13054,7 +13133,7 @@
 	copy	r17,r3
 }
 	mv_s	#0,r3
-	mv_s	#$800e4ac0,r10
+	mv_s	#$800e4ac0,r10	; __adddf3
 {	jsr	(r10),nop
 	mv_s	#$401c0000,r2
 }
@@ -13083,7 +13162,7 @@
 	add	#4,r10
 }
 {	pad
-	jsr	$800e4c40
+	jsr	$800e4c40	; __cmpdf2
 	st_s	r1,(r10)
 }
 {	mv_s	r9,r13
@@ -13107,7 +13186,7 @@
 }
 	ld_s	(r1),r1
 	nop
-	mv_s	#$800e4c40,r10
+	mv_s	#$800e4c40,r10	; __cmpdf2
 {	jsr	(r10)
 	ld_s	(r24),r0
 }
@@ -13137,7 +13216,7 @@
 {	pad
 	mv_s	#0,r1
 }
-{	jsr	$800e4ca0
+{	jsr	$800e4ca0	; __divdf3
 	ld_s	(r10),r2
 }
 	nop
@@ -13186,7 +13265,7 @@
 	ld_s	(r13),r13
 }
 	sub	#8,r30,r16
-	mv_s	#$800e4de0,r8
+	mv_s	#$800e4de0,r8	; __fixdfsi
 {	jsr	(r8)
 	ld_s	(r24),r12
 }
@@ -13196,7 +13275,7 @@
 }
 {	pad
 	pad
-	mv_s	#$800e4e60,r9
+	mv_s	#$800e4e60,r9	; __floatsidf
 }
 {	jsr	(r9),nop
 	mv_s	r0,r28
@@ -13230,7 +13309,7 @@
 }
 	ld_s	(r1),r1
 	add	#1,r19
-	mv_s	#$800e4c40,r11
+	mv_s	#$800e4c40,r11	; __cmpdf2
 {	jsr	(r11)
 	ld_s	(r16),r0
 }
@@ -13254,7 +13333,7 @@
 }
 	nop
 	nop
-	mv_s	#$800e4c40,r8
+	mv_s	#$800e4c40,r8	; __cmpdf2
 	jsr	(r8)
 	nop
 {	mv_s	r14,r2
@@ -13303,7 +13382,7 @@
 	add	#4,r24,r13
 	ld_s	(r13),r13
 	nop
-	mv_s	#$800e4de0,r9
+	mv_s	#$800e4de0,r9	; __fixdfsi
 {	jsr	(r9)
 	ld_s	(r24),r12
 }
@@ -13311,7 +13390,7 @@
 {	mv_s	r12,r0
 	copy	r13,r1
 }
-	mv_s	#$800e4e60,r10
+	mv_s	#$800e4e60,r10	; __floatsidf
 {	jsr	(r10),nop
 	mv_s	r0,r28
 }
@@ -13349,7 +13428,7 @@
 	st_s	r10,(r19)
 	add	#1,r19
 }
-	mv_s	#$800e4ac0,r9
+	mv_s	#$800e4ac0,r9	; __adddf3
 {	jsr	(r9)
 	mv_s	#0,r3
 }
@@ -13363,7 +13442,7 @@
 }
 	ld_s	(r1),r1
 	nop
-	mv_s	#$800e4c40,r10
+	mv_s	#$800e4c40,r10	; __cmpdf2
 {	jsr	(r10)
 	ld_s	(r24),r0
 }
@@ -13395,7 +13474,7 @@
 }
 	ld_s	(r1),r1
 	nop
-	mv_s	#$800e4c40,r11
+	mv_s	#$800e4c40,r11	; __cmpdf2
 {	jsr	(r11)
 	ld_s	(r24),r0
 }
@@ -13417,7 +13496,7 @@
 }
 	bra	$800e34c0
 	add	#1,r19
-{	mv_s	#$800e386c,r29
+{	mv_s	#$800e386c,r29	; _Bfree
 	add	#1,r19
 }
 {	add	#4,r24,r1
@@ -13481,7 +13560,7 @@
 }
 	bra	ge,$800e291c
 	mv_s	#1,r18
-	mv_s	#$800e4ca0,r15
+	mv_s	#$800e4ca0,r15	; __divdf3
 	cmp	#0,r26
 	bra	gt,$800e291c
 	nop
@@ -13513,7 +13592,7 @@
 	pad
 	ld_s	(r1),r1
 }
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	ld_s	(r24),r0
 }
 	nop
@@ -13535,11 +13614,11 @@
 {	mv_s	r12,r0
 	copy	r13,r1
 }
-	mv_s	#$800e4de0,r29
+	mv_s	#$800e4de0,r29	; __fixdfsi
 {	pad
 	jsr	(r29),nop
 }
-	mv_s	#$800e4e60,r8
+	mv_s	#$800e4e60,r8	; __floatsidf
 {	jsr	(r8),nop
 	mv_s	r0,r28
 }
@@ -13582,7 +13661,7 @@
 	add	#4,r24,r1
 	ld_s	(r1),r1
 	nop
-	mv_s	#$800e4ac0,r10
+	mv_s	#$800e4ac0,r10	; __adddf3
 {	jsr	(r10)
 	ld_s	(r24),r0
 }
@@ -13595,7 +13674,7 @@
 	mv_s	r0,r2
 	copy	r1,r3
 }
-{	jsr	$800e4c40
+{	jsr	$800e4c40	; __cmpdf2
 	st_s	r0,(r14)
 	add	#4,r14
 }
@@ -13618,7 +13697,7 @@
 	add	#4,r24,r1
 	ld_s	(r1),r1
 	copy	r17,r3
-	mv_s	#$800e4c40,r11
+	mv_s	#$800e4c40,r11	; __cmpdf2
 {	jsr	(r11)
 	ld_s	(r24),r0
 }
@@ -13683,7 +13762,7 @@
 }
 	st_s	r1,(r14)
 	mv_s	#0,r3
-	mv_s	#$800e4c40,r29
+	mv_s	#$800e4c40,r29	; __cmpdf2
 {	jsr	(r29),nop
 	mv_s	#0,r2
 	sub	#4,r14
@@ -13715,7 +13794,7 @@
 	cmp	#0,r11
 	bra	eq,$800e2c0e
 	mv_s	r29,r14
-	mv_s	#$800e3bda,r13
+	mv_s	#$800e3bda,r13	; _i2b
 	sub	#20,r30,r29
 	ld_s	(r29),r29
 	nop
@@ -13780,14 +13859,14 @@
 	cmp	#0,r26
 	bra	ge,$800e2bde
 	sub	#36,r30,r10
-	mv_s	#$800e3bda,r28
+	mv_s	#$800e3bda,r28	; _i2b
 	sub	#36,r30,r9
 	ld_s	(r9),r9
 	nop
 {	sub	r26,r9,r12
 	mv_s	#0,r18
 }
-	mv_s	#$800e3bda,r28
+	mv_s	#$800e3bda,r28	; _i2b
 	ld_s	(r10),r10
 	addm	r18,r23,r23
 	add	r18,r10,r29
@@ -13877,7 +13956,7 @@
 	st_s	r9,(r8)
 	mv_s	r20,r0
 {	pad
-	mv_s	#$800e386c,r11
+	mv_s	#$800e386c,r11	; _Bfree
 }
 {	jsr	(r11)
 	mv_s	r0,r28
@@ -13991,7 +14070,7 @@
 	nop
 	sub	#1,r11,r29
 	add	r29,>>#-2,r10
-{	jsr	$800e3a64,nop
+{	jsr	$800e3a64,nop	; _hi0bits
 	ld_s	(r10),r0
 }
 {	pad
@@ -14069,7 +14148,7 @@
 	nop
 	cmp	#0,r9
 	bra	eq,$800e2f3e,nop
-	jsr	$800e4038
+	jsr	$800e4038	; __mcmp
 	mv_s	r22,r0
 	mv_s	r13,r1
 	cmp	#0,r0
@@ -14125,7 +14204,7 @@
 	jsr	$800e38ac
 	mv_s	#0,r3
 	mv_s	r20,r0
-{	jsr	$800e4038
+{	jsr	$800e4038	; __mcmp
 	mv_s	r0,r13
 }
 	mv_s	r22,r0
@@ -14143,7 +14222,7 @@
 	pad
 	pad
 	pad
-	mv_s	#$800e386c,r9
+	mv_s	#$800e386c,r9	; _Bfree
 	eor	#-1,r21
 }
 {	bra	$800e342a
@@ -14196,7 +14275,7 @@
 	bra	eq,$800e30ac
 }
 	sub	#80,r30,r11
-	mv_s	#$800e37c0,r29
+	mv_s	#$800e37c0,r29	; _Balloc
 	ld_s	(r11),r11
 	nop
 	add	#4,r11,r10
@@ -14245,7 +14324,7 @@
 	sub	#80,r30,r10
 }
 	st_s	r11,(r10)
-	mv_s	#$800e4038,r16
+	mv_s	#$800e4038,r16	; __mcmp
 {	bra	$800e3174
 	mv_s	#1,r18
 }
@@ -14355,13 +14434,13 @@
 	cmp	#0,r11
 	bra	ne,$800e31e0
 	mv_s	#1,r12
-	mv_s	#$800e386c,r11
+	mv_s	#$800e386c,r11	; _Bfree
 	jsr	(r16)
 	mv_s	r22,r0
 	mv_s	r14,r1
 	mv_s	r0,r12
 {	pad
-	mv_s	#$800e386c,r11
+	mv_s	#$800e386c,r11	; _Bfree
 }
 	jsr	(r11)
 	mv_s	r14,r1
@@ -14505,7 +14584,7 @@
 {	bra	$800e3374
 	mv_s	#1,r18
 }
-	mv_s	#$800e4038,r16
+	mv_s	#$800e4038,r16	; __mcmp
 {	pad
 	mv_s	#$800e1a80,r17
 }
@@ -14603,7 +14682,7 @@
 }
 	add	#1,r19
 	add	#1,r19
-	mv_s	#$800e386c,r9
+	mv_s	#$800e386c,r9	; _Bfree
 	jsr	(r9)
 	mv_s	r13,r1
 	mv_s	r20,r0
@@ -14623,7 +14702,7 @@
 	cmp	r10,r11
 }
 {	bra	eq,$800e34a0,nop
-	mv_s	#$800e386c,r9
+	mv_s	#$800e386c,r9	; _Bfree
 }
 	jsr	(r9)
 	mv_s	r11,r1
@@ -14635,11 +14714,11 @@
 	sub	#80,r30,r10
 	ld_s	(r10),r10
 	nop
-	mv_s	#$800e386c,r11
+	mv_s	#$800e386c,r11	; _Bfree
 	jsr	(r11)
 	mv_s	r20,r0
 	mv_s	r10,r1
-	mv_s	#$800e386c,r29
+	mv_s	#$800e386c,r29	; _Bfree
 	jsr	(r29)
 	mv_s	r20,r0
 	mv_s	r22,r1
@@ -14696,6 +14775,7 @@
 	add	r0,r0
 	add	r0,r0
 	add	r0,r0
+_open_r:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -14711,7 +14791,7 @@
 }
 	st_s	r3,(r10)
 	mv_s	r0,r12
-{	jsr	$800e4680
+{	jsr	$800e4680	; open
 	mv_s	#0,r11
 }
 	st_s	r11,(r28)
@@ -14734,6 +14814,7 @@
 {	rts	nop
 	add	#16,r31
 }
+_close_r:
 	ld_s	rz,r29
 	sub	#16,r31
 {	pad
@@ -14765,6 +14846,7 @@
 {	rts	nop
 	add	#16,r31
 }
+_lseek_r:
 	ld_s	rz,r29
 {	pad
 	sub	#16,r31
@@ -14802,6 +14884,7 @@
 {	rts	nop
 	add	#16,r31
 }
+_read_r:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
@@ -14832,6 +14915,7 @@
 {	rts	nop
 	add	#16,r31
 }
+_write_r:
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)

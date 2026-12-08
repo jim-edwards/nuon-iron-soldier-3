@@ -32,14 +32,14 @@
 	st_s	r10,(r12)
 	mv_s	r17,r1
 	mv_s	r14,r2
-	mv_s	#$800000c0,r15
+	mv_s	#$800000c0,r15	; _VidConfig
 {	jsr	(r15)
 	mv_s	#$800b7870,r16
 }
 	mv_s	#0,r3
 	mv_s	r16,r0
 {	pad
-	mv_s	#$800000b0,r18
+	mv_s	#$800000b0,r18	; _VidSync
 }
 	jsr	(r18)
 	nop
@@ -114,7 +114,7 @@
 {	pad
 	nop
 }
-{	jsr	$800af630
+{	jsr	$800af630	; __divsi3
 	sub	#1,r11,r10
 	mv_s	#60,r1
 }
@@ -281,7 +281,7 @@
 	and	#$ff00ffff,r8,r10
 	mv_s	#$800b7894,r1
 	mv_s	#$800b7870,r0
-{	jsr	$800000c0
+{	jsr	$800000c0	; _VidConfig
 	bits	#7,>>#0,r29
 }
 {	mv_s	#0,r3
@@ -296,7 +296,7 @@
 }
 	mv_s	#$800b7870,r0
 	mv_s	#$800b7894,r1
-{	jsr	$800000c0
+{	jsr	$800000c0	; _VidConfig
 	st_s	r10,(r11)
 }
 	mv_s	#$800b78d4,r2
@@ -317,7 +317,7 @@
 {	st_v	v7,(r31)
 	add	#4,r1,r10
 }
-{	jsr	$800000c0
+{	jsr	$800000c0	; _VidConfig
 	st_s	r0,(r10)
 }
 	mv_s	#$800b7870,r0
@@ -419,7 +419,7 @@
 	add	r13,r12,r10
 }
 	ld_s	(r10),r1
-	jsr	$800002c0
+	jsr	$800002c0	; _MediaOpen
 	mv_s	#$800b7914,r3
 	mv_s	#2,r0
 {	mv_s	#$800bc9d4,r11
@@ -573,7 +573,7 @@
 	add	#16,r31
 {	pad
 	pad
-	jsr	$800002c8,nop
+	jsr	$800002c8,nop	; _MediaClose
 }
 	mv_s	#$800bca30,r11
 {	jsr	(r28)
@@ -794,7 +794,7 @@
 	ld_s	(r10),r0
 	ld_s	(r28),r3
 	nop
-	mv_s	#$80000288,r12
+	mv_s	#$80000288,r12	; _comm_send
 	jsr	(r12)
 	mv_s	#0,r4
 	mv_s	#111,r5
@@ -848,7 +848,7 @@
 {	mv_s	r29,r1
 	copy	r1,r2
 }
-	mv_s	#$80000288,r28
+	mv_s	#$80000288,r28	; _comm_send
 {	jsr	(r28)
 	mv_s	r5,r13
 	addm	r3,r4,r4
@@ -924,7 +924,7 @@
 	pad
 	asr	#3,r0
 }
-{	jsr	$80000190
+{	jsr	$80000190	; _DMABiLinear
 	ld_s	(r10),r1
 	asl	#16,r0
 }
@@ -1010,7 +1010,7 @@
 	pad
 	or	r11,r2
 }
-{	jsr	$80000190
+{	jsr	$80000190	; _DMABiLinear
 	add	r17,r15,r3
 }
 	or	r10,r3
@@ -1066,7 +1066,7 @@
 	sub	#16,r31
 }
 	st_v	v4,(r31)
-	mv_s	#$800000b0,r16
+	mv_s	#$800000b0,r16	; _VidSync
 	jsr	(r16)
 	mv_s	#1,r0
 {	pad
@@ -1076,7 +1076,7 @@
 	jsr	$800aa000
 	nop
 	mv_s	#10,r18
-	jsr	$800000c8
+	jsr	$800000c8	; _VidQueryConfig
 	nop
 	sub	#200,r30,r0
 	cmp	#1,r0
@@ -1262,7 +1262,7 @@
 	st_s	r6,(r10)
 	mv_s	#1,r0
 	mv_s	r28,r1
-{	jsr	$800000c0
+{	jsr	$800000c0	; _VidConfig
 	mv_s	r1,r3
 }
 	mv_s	r1,r2
@@ -1301,7 +1301,7 @@
 {	sub	#20,r30,r12
 	st_v	v3,(r31)
 }
-	jsr	$80000018
+	jsr	$80000018	; _CommRecvInfoQuery
 	mv_s	r28,r1
 	mv_s	r12,r0
 	mv_s	#$800bb934,r10
@@ -1452,7 +1452,7 @@
 	sub	#16,r31
 }
 	st_v	v4,(r31)
-	mv_s	#$800000b0,r17
+	mv_s	#$800000b0,r17	; _VidSync
 	jsr	(r17)
 {	pad
 	mv_s	#1,r0
@@ -1467,7 +1467,7 @@
 }
 	mv_s	#$800b7870,r14
 	st_s	r10,(r11)
-	mv_s	#$800000c0,r15
+	mv_s	#$800000c0,r15	; _VidConfig
 	mv_s	#$800b7894,r16
 	mv_s	r13,r2
 {	jsr	(r15)
@@ -1571,7 +1571,7 @@
 	and	#-256,r10,r11
 	sub	#12,r30,r10
 {	pad
-	jsr	$800ae3e4
+	jsr	$800ae3e4	; AUDIOInitX
 	st_s	r11,(r10)
 }
 {	sub	#8,r30,r10
@@ -1580,7 +1580,7 @@
 	st_s	r29,(r10)
 	mv_s	#$800bc474,r10
 	ld_s	(r10),r0
-	jsr	$800ae84a
+	jsr	$800ae84a	; AUDIOMixer
 	asl	#16,r0
 	mv_s	r0,r1
 	add	#16,r31
@@ -1605,7 +1605,7 @@
 }
 	st_s	r10,(r0)
 	ld_s	(r0),r0
-	jsr	$800ae84a
+	jsr	$800ae84a	; AUDIOMixer
 	asl	#16,r0
 	mv_s	r0,r1
 	ld_v	(r31),v7
@@ -1622,7 +1622,7 @@
 	pad
 	sub	#16,r31
 }
-{	jsr	$800ae74e,nop
+{	jsr	$800ae74e,nop	; AUDIOExit
 	st_v	v7,(r31)
 	copy	r31,r30
 }
@@ -1739,7 +1739,7 @@
 	st_v	v3,(r31)
 	sub	#16,r31
 }
-{	jsr	$800af5e6
+{	jsr	$800af5e6	; __main
 	st_v	v4,(r31)
 }
 	mv_s	#$800b6574,r16
@@ -1843,7 +1843,7 @@
 	cmp	#0,r0
 }
 	bra	eq,$8003158a,nop
-{	jsr	$80000018
+{	jsr	$80000018	; _CommRecvInfoQuery
 	sub	#16,r30,r28
 }
 	mv_s	r28,r1
@@ -1953,7 +1953,7 @@
 	cmp	#0,r15
 	bra	ne,$800315d4
 	nop
-	mv_s	#$80000340,r28
+	mv_s	#$80000340,r28	; _MPEStop
 	mv_s	#$800a9160,r28
 	jsr	(r28)
 {	mv_s	#$800bca80,r10
@@ -1986,7 +1986,7 @@
 	mv_s	#$800b6574,r11
 	add	#308,r11,r10
 	mv_s	#199,r28
-	mv_s	#$800000b0,r12
+	mv_s	#$800000b0,r12	; _VidSync
 	jsr	(r12)
 	nop
 {	mv_s	#1,r0
@@ -2059,7 +2059,7 @@
 	pad
 	mv_s	#31,r0
 }
-	mv_s	#$80000340,r28
+	mv_s	#$80000340,r28	; _MPEStop
 	jsr	(r28)
 	nop
 	mv_s	#0,r0

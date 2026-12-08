@@ -158,7 +158,7 @@
 	or	r29,r8
 	or	r8,r4
 {	pad
-	jsr	$80000190
+	jsr	$80000190	; _DMABiLinear
 	or	r13,r12,r2
 }
 	or	#$8000000,r20,r0

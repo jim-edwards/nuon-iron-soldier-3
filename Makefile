@@ -6,12 +6,15 @@
 #   NUON_TOOLS  its build's bin directory (llvm-mc, llvm-objdump)
 #   NUON_SDK    clone of https://github.com/cubanismo/nuon-sdk (make match)
 #   NUON_REF    reference trees of nuon-sdk-decomp (make ref there)
+#   NUON_DECOMP checkout of https://github.com/jim-edwards/nuon-sdk-decomp
+#               (make match)
 
 DISC ?=
 NUON_LLVM ?= ../nuon-llvm
 NUON_TOOLS ?= $(NUON_LLVM)/build/llvm/bin
 NUON_SDK ?= ../nuon-sdk
-NUON_REF ?= ../nuon-sdk-decomp/ref
+NUON_DECOMP ?= ../nuon-sdk-decomp
+NUON_REF ?= $(NUON_DECOMP)/ref
 
 PYTHON ?= python3
 UTILS = $(NUON_LLVM)/utils
@@ -20,7 +23,7 @@ UTILS = $(NUON_LLVM)/utils
 PROGRAMS = nuon mcp menu newgame levelsel weaponsel fmv gameend credits ismerlin
 orig = $(if $(filter nuon,$(1)),build/orig/nuon.run,build/orig/programs/$(1).run)
 
-.PHONY: all check disc match import clean
+.PHONY: all check disc match symbols import clean
 
 all: check
 
@@ -67,17 +70,28 @@ disc: build/disc.bin
 # differences in tools/fixup.py, and compare every function with the
 # original.
 match: build/orig/stamp
-	$(PYTHON) $(UTILS)/nuon-cmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
+	$(PYTHON) $(NUON_DECOMP)/tools/nuon-cmatch.py --nuon-llvm $(NUON_LLVM) \
+		--sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
 		--program build/orig/programs/ismerlin.run \
 		--symbols src/c/ismerlin/symbols.txt --fixup tools/fixup.py \
 		src/c/ismerlin/*.c
 
-# Regenerate src/asm and src/layout from the originals, overwriting them.
-# Only for programs nobody has worked on yet.
+# src/symbols/<program>.sym: the NUON SDK library functions in each
+# program, found by their code (nuon-sigscan.py).
+symbols: build/orig/stamp
+	$(PYTHON) $(UTILS)/nuon-sigscan.py \
+		--libs official=$(NUON_REF)/official --libs sdk2=$(NUON_REF)/vmlabs/lib \
+		--libs linux-sdk=$(NUON_REF)/linux-sdk --libs extra=$(NUON_REF)/extra \
+		--symbols src/symbols build/orig/nuon.run build/orig/programs/*.run
+
+# Regenerate src/asm and src/layout from the originals, overwriting them,
+# with the names in src/symbols. Only for programs nobody has worked on
+# yet.
 import: build/orig/stamp
 	for p in $(PROGRAMS); do \
 		o=$$( [ $$p = nuon ] && echo build/orig/nuon.run || echo build/orig/programs/$$p.run ); \
 		$(PYTHON) $(UTILS)/nuon-split.py --tools $(NUON_TOOLS) --code-ranges \
+			--symbols src/symbols/$$p.sym \
 			$$o build/import/$$p && mkdir -p src/asm/$$p && \
 		cp build/import/$$p/*.s src/asm/$$p/ && \
 		cp build/import/$$p/layout.json src/layout/$$p.json; done

@@ -180,7 +180,7 @@
 	mv_s	#$800e8c54,r11
 }
 	asr	#24,r10
-{	jsr	$800de9e0
+{	jsr	$800de9e0	; strcpy
 	sub	#48,r10
 }
 {	pad
@@ -201,7 +201,7 @@
 {	asr	#24,r11,r10
 	mv_s	#0,r13
 }
-	jsr	$800de9e0
+	jsr	$800de9e0	; strcpy
 	mv_s	#1,r13
 {	mv_s	r28,r0
 	sub	#99,r30,r1
@@ -396,7 +396,7 @@
 	st_v	v7,(r31)
 	ld_s	(r10),r0
 	nop
-	mv_s	#$80000288,r28
+	mv_s	#$80000288,r28	; _comm_send
 	mv_s	#0,r2
 	mv_s	#0,r3
 {	jsr	(r28)
@@ -477,7 +477,7 @@
 	ld_s	(r10),r3
 	ld_s	(r0),r0
 	nop
-	mv_s	#$80000288,r28
+	mv_s	#$80000288,r28	; _comm_send
 	jsr	(r28)
 	mv_s	#0,r4
 	mv_s	#111,r5
@@ -730,7 +730,7 @@
 	asl	#16,r0
 }
 	or	r11,r2
-{	jsr	$80000190
+{	jsr	$80000190	; _DMABiLinear
 	add	r17,r15,r3
 }
 	or	r10,r3
@@ -790,7 +790,7 @@
 	sub	#16,r31
 }
 	st_v	v5,(r31)
-{	mv_s	#$800000b0,r19
+{	mv_s	#$800000b0,r19	; _VidSync
 	sub	#16,r31
 }
 {	jsr	(r19)
@@ -1055,7 +1055,7 @@
 	st_s	r4,(r11)
 }
 {	jsr	(r19)
-	mv_s	#$800000c0,r12
+	mv_s	#$800000c0,r12	; _VidConfig
 }
 {	add	#36,r14,r10
 	mv_s	#1,r0
@@ -1131,7 +1131,7 @@
 	sub	#32,r31
 	mv_s	r31,r30
 }
-	jsr	$80000018
+	jsr	$80000018	; _CommRecvInfoQuery
 	sub	#20,r30,r0
 	sub	#16,r30,r1
 	cmp	#0,r0
@@ -1181,14 +1181,14 @@
 {	mv_s	#$407f0000,r29
 	sub	#12,r30,r10
 }
-{	jsr	$800dd0e4
+{	jsr	$800dd0e4	; AUDIOInitX
 	st_s	r11,(r10)
 }
 {	mv_s	#$800f492c,r12
 	sub	#8,r30,r10
 }
 	st_s	r29,(r10)
-	jsr	$800dd54a
+	jsr	$800dd54a	; AUDIOMixer
 	mv_s	#$10000000,r1
 	mv_s	#$20000000,r0
 	jsr	$800da68e
@@ -1209,7 +1209,7 @@
 	nop
 }
 {	pad
-	jsr	$800002c0
+	jsr	$800002c0	; _MediaOpen
 	mv_s	r12,r1
 	sub	#28,r30,r3
 }
@@ -1245,23 +1245,23 @@
 	bra	ls,$80030da4
 	nop
 	add	#16,r31
-	jsr	$800dd684
+	jsr	$800dd684	; AUDIOInitStreamingAudio
 	mv_s	#$40400000,r1
 	mv_s	#$400,r2
 	cmp	#0,r0
 	bra	eq,$80030d94,nop
-{	jsr	$800dd77e
+{	jsr	$800dd77e	; AUDIOSetupStreamingAudio
 	ld_s	(r13),r0
 }
 	nop
 	mv_s	r15,r1
-	jsr	$800dd82c,nop
+	jsr	$800dd82c,nop	; AUDIOStreamingAudioStatus
 	cmp	#0,r0
 	bra	eq,$80030d74
 	nop
 	cmp	#1,r0
 	bra	ne,$80030d66,nop
-	jsr	$800dd87a,nop
+	jsr	$800dd87a,nop	; AUDIOStartStreamingAudio
 	bra	$80030da4,nop
 	jsr	(r14)
 {	mv_s	#$800f495c,r10
@@ -1286,15 +1286,15 @@
 	pad
 	sub	#16,r31
 }
-{	jsr	$800dd90a,nop
+{	jsr	$800dd90a,nop	; AUDIOStopStreamingAudio
 	st_v	v7,(r31)
 	copy	r31,r30
 }
 {	pad
-	jsr	$800dd44e,nop
+	jsr	$800dd44e,nop	; AUDIOExit
 }
 	mv_s	#$800f44a4,r10
-{	jsr	$800002c8,nop
+{	jsr	$800002c8,nop	; _MediaClose
 	ld_s	(r10),r0
 }
 	ld_v	(r31),v7
@@ -1350,7 +1350,7 @@
 	ld_s	(r10),r0
 	ld_s	(r28),r3
 	nop
-	mv_s	#$80000288,r12
+	mv_s	#$80000288,r12	; _comm_send
 	jsr	(r12)
 	mv_s	#0,r4
 	mv_s	#111,r5
@@ -1398,7 +1398,7 @@
 	nop
 	mv_s	r29,r2
 	mv_s	r6,r12
-{	mv_s	#$80000288,r28
+{	mv_s	#$80000288,r28	; _comm_send
 	mul	r29,r10,>>acshift,r10
 }
 {	jsr	(r28)
@@ -1457,7 +1457,7 @@
 	ld_s	rz,r29
 	sub	#16,r31
 	st_v	v7,(r31)
-{	jsr	$800de2e6,nop
+{	jsr	$800de2e6,nop	; __main
 	sub	#32,r31
 	mv_s	r31,r30
 }
@@ -1703,10 +1703,10 @@
 	mv_s	#$800e8c48,r1
 	jsr	$80030f2e,nop
 	jsr	$80030c28,nop
-	jsr	$80000018
+	jsr	$80000018	; _CommRecvInfoQuery
 	sub	#16,r30,r1
 	sub	#20,r30,r0
-	jsr	$800000b0
+	jsr	$800000b0	; _VidSync
 	nop
 	mv_s	#2,r0
 	jsr	$800304ae,nop

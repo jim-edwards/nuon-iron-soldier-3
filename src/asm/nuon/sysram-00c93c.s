@@ -289,7 +289,7 @@
 	lsr	#2,r10
 	mv_s	r9,r1
 	mv_s	r8,r2
-	mv_s	#$80000000,r3
+	mv_s	#$80000000,r3	; _CommSend
 	mv_s	r10,r0
 	cmp	#64,r10
 	bra	le,$8003cdf4,nop
@@ -763,7 +763,7 @@
 	lsr	#2,r10
 	mv_s	r9,r1
 	mv_s	r8,r2
-	mv_s	#$80000000,r3
+	mv_s	#$80000000,r3	; _CommSend
 	mv_s	r10,r0
 	cmp	#64,r10
 	bra	le,$8003d354,nop
@@ -1532,7 +1532,7 @@
 	st_s	r11,(r16)
 	ld_s	(r10),r0
 	nop
-	jsr	$80000008
+	jsr	$80000008	; _CommSendInfo
 	mv_s	#208,r1
 	mv_s	r16,r2
 	ld_s	(r12),r8
@@ -1692,16 +1692,16 @@
 	pad
 	nop
 }
-	mv_s	#$80000070,r15
+	mv_s	#$80000070,r15	; _TimeElapsed
 	mv_s	#4,r16
 	jsr	(r15)
 	mv_s	#0,r0
 	mv_s	#0,r1
 	add	#$1388,r0,r14
 	mv_s	#1,r28
-	mv_s	#$80000804,r12
+	mv_s	#$80000804,r12	; _MediaWaiting
 	st_s	r28,(r12)
-	jsr	$80000060
+	jsr	$80000060	; _flushcache
 	nop
 	mv_s	#$807fd654,r13
 	mv_s	#$807fd668,r10
@@ -1710,9 +1710,9 @@
 	nop
 	mv_s	r28,r3
 	mv_s	#$40000000,r1
-	jsr	$800002e8
+	jsr	$800002e8	; _MediaRead
 	mv_s	#$2f200,r2
-	mv_s	#$80000300,r5
+	mv_s	#$80000300,r5	; _spinwait
 	ld_s	(r12),r10
 	nop
 	cmp	#0,r10
@@ -1823,7 +1823,7 @@
 	cmp	#0,r10
 	bra	eq,$8003dd48
 	nop
-	mv_s	#$80000070,r15
+	mv_s	#$80000070,r15	; _TimeElapsed
 	add	#4,r11,r10
 	ld_s	(r10),r0
 	nop
@@ -1930,7 +1930,7 @@
 	pad
 	ld_s	(r10),r29
 }
-	jsr	$80000060
+	jsr	$80000060	; _flushcache
 	or	r29,r0
 	st_s	r0,(r10)
 	ld_v	(r31),v7
