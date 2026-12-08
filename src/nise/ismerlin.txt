@@ -1,19 +1,47 @@
-# address  name: functions of ismerlin.run whose C source in
-# nuon-sdk-decomp's src/libnise matches (make match; functions under
-# #ifdef NONMATCHING are not listed).
-80093a6e   AUDIOSetStreamingAudioLooping
-80093a8c   AUDIOStreamingAudioStatus
-80093bf4   PCMGetUsedVoices
+# address  name: functions of ismerlin.run whose C source in nuon-sdk-decomp's
+# src/libnise-may2001/NISElib.c (NISE 1.54) matches (make match): all of
+# NISElib's but NISECommRecvISRCore and PCMVoiceOn.
+80092ca0   FooLinkIt
+80092cc6   ReadVoice
+80092d0e   WriteVoice
+80092d58   ReadControl
+80092d96   WriteControl
 80092dd4   WriteScalar
 80092e0e   ReadScalar
+80092e46   WaitSetSemaphore
+80092edc   ClearSemaphore
+80092f56   GetFreeVoice
+80092fae   MyMediaRead
+8009300e   ReadCallback
+800932fa   AUDIOInit
+80093344   AUDIOInitX
+800936ae   AUDIOExit
+800937aa   AUDIOMixer
 80093820   AUDIOScale
+80093898   StartupCB
+800938e4   AUDIOInitStreamingAudio
+800939b4   AUDIOSetupExternalStreamFeeder
+800939de   AUDIOSetupStreamingAudio
+80093a6e   AUDIOSetStreamingAudioLooping
+80093a8c   AUDIOStreamingAudioStatus
+80093aa8   AUDIOGetStreamingAudioInfo
+80093ada   AUDIOStartStreamingAudio
+80093b6a   AUDIOStopStreamingAudio
+80093bf4   PCMGetUsedVoices
+80093c20   PCMEchoFeedback
 80093c68   PCMEnableGlobalFeature
-80093fde   PCMVoiceOff
-8009415e   PCMSetVolume
-80094262   PCMEnableFeature
-8009428e   PCMDisableFeature
-8009433c   PCMSetPanLR
 80093cce   PCMDisableGlobalFeature
+80093d34   PCMPlaySample
+80093fde   PCMVoiceOff
+80094048   PCMPause
+800940e8   PCMVoiceModify
+8009415e   PCMSetVolume
 80094186   PCMSetEchoAmount
 800941ae   PCMSetDistortionAmount
+800941da   PCMSetFilter
+80094262   PCMEnableFeature
+8009428e   PCMDisableFeature
+800942bc   PCMSetLFO
+8009433c   PCMSetPanLR
 80094374   PCMSetPanFB
+800943aa   PCMSetPitch

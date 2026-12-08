@@ -73,8 +73,8 @@ match: build/orig/stamp
 	$(PYTHON) $(UTILS)/nuon-cmatch.py \
 		--sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
 		--program build/orig/programs/ismerlin.run \
-		--symbols src/nise/ismerlin.txt --fixup $(UTILS)/fixup-leafnop.py \
-		$(NUON_DECOMP)/src/libnise/*.c
+		--symbols src/nise/ismerlin.txt --fixup $(UTILS)/fixup-leafnop.py --cflags=-Os \
+		$(NUON_DECOMP)/src/libnise-may2001/NISElib.c
 
 # The NUON SDK libraries rebuilt from source (nuon-sdk-decomp's
 # configurations), two ways: as the SDK built them (its tools and flags),

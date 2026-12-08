@@ -54,12 +54,12 @@ from the SDK builds and have no source anywhere.
   library functions named across the ten programs come out exactly. The
   rest are VM Labs' assembly (most of libgcc), its system calls, and NISE.
 - **NISE decompiled**: NUON's sound library has no source, and this game's
-  version differs from the SDK's. It is library code, so its source is in
-  nuon-sdk-decomp (`src/libnise/nise.c`): 20 of its functions, written
-  from `<nuon/nise.h>`; 16 match byte for byte here (`make match` checks
-  the ones `src/nise/ismerlin.txt` lists), four are under `#ifdef
-  NONMATCHING`. The same code is linked into seven more of the programs,
-  and Space Invaders XL links the same version.
+  version (1.54) differs from the SDK's. It is library code, so its source
+  is in nuon-sdk-decomp (`src/libnise-may2001/NISElib.c`, built with `-Os`
+  and `fixup-leafnop.py`): 44 of its 46 functions match byte for byte here
+  (`make match` checks the ones `src/nise/ismerlin.txt` lists). The same
+  code is linked into seven more of the programs, and Space Invaders XL
+  links the same version.
 - **Game code started**: `src/c/ismerlin/game` has the first of the game's
   own functions in C (sound channels, music, text). They can't be checked
   byte for byte without the game's compiler; they are written to do what
