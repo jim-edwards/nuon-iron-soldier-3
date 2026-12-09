@@ -48,11 +48,18 @@ from the SDK builds and have no source anywhere.
   or address that refers to one says which (`jsr $8009831e ; sprintf`).
 - **Library code rebuilt from source** (`make libs`,
   [docs/libraries.md](docs/libraries.md)): nuon-sdk-decomp's library
-  configurations are built twice, as the SDK built them and with the March
-  2001 mgcc plus nuon-sdk-decomp's `fixup-may2001.py` as this game's
-  were; 477 of the 1,626
-  library functions named across the ten programs come out exactly. The
-  rest are VM Labs' assembly (most of libgcc), its system calls, and NISE.
+  configurations are built as the SDK built them and as this game's were:
+  the sources as the SDK release of May 2001 had them, with the SDK's
+  tools made like that release's (`build/sdk-may2001`, from
+  nuon-sdk-decomp's `nuon-ccpatch.py`) and `fixup-may2001.py`; and the
+  game's `memcpy` and `memmove` are newlib's C (`libs/newlib-string.toml`),
+  not VM Labs' assembly. 1,596 of the 1,626 library functions named across
+  the ten programs come out exactly. The rest: NISE's
+  `NISECommRecvISRCore`, whose original shares a final store between two
+  paths (and `AUDIOInit` and `AUDIOInitX` after it, only for the padding
+  that moves), and libgcc's `__fetch_long` and `__write_long`, where the
+  game's compiler wrote `and #128,r10,r10` and ours `and #128,r10` (which
+  llama shortens).
 - **NISE decompiled**: NUON's sound library has no source, and this game's
   version (1.54) differs from the SDK's. It is library code, so its source
   is in nuon-sdk-decomp (`src/libnise-may2001/NISElib.c`, built with `-Os`
@@ -64,9 +71,12 @@ from the SDK builds and have no source anywhere.
   own functions in C (sound channels, music, text). They can't be checked
   byte for byte without the game's compiler; they are written to do what
   the original does.
-- nuon-sdk-decomp's `tools/fixup-may2001.py` holds the one difference
-  found between our `mgcc` and the one that built this game's libraries: a
-  `nop` before `rts` in functions that call nothing.
+- nuon-sdk-decomp's `tools/nuon-ccpatch.py` and `tools/fixup-may2001.py`
+  hold the differences found between our tools and the ones that built
+  this game's libraries (the same as Space Invaders XL's): a `nop` before
+  `rts` in functions that call nothing, a 32-bit `BIGGEST_ALIGNMENT`,
+  `__nedf2` for every comparison of doubles, no or-with-shift pattern, and
+  llama 2.74's shorter forms.
 
 The C isn't linked into the programs yet: `make match` checks it, and the
 assembly still builds them.

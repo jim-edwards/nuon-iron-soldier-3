@@ -1,0 +1,7 @@
+# The game's C library has newlib 1.7.0's own memcpy and memmove, in C,
+# where the SDK's (and Space Invaders XL's, from the same month) have VM
+# Labs' assembly: newlib's string functions as the SDK built its C library.
+archive = "lib/libc.a"
+toolchain = "linux"
+source = "upstream:newlib-1.7.0/newlib/libc/string"
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED"]

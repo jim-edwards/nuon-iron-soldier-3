@@ -66,30 +66,42 @@ build/disc.bin: build/nuon.run build/programs.dat
 disc: build/disc.bin
 	cmp build/disc.bin "$(DISC)" && echo "build/disc.bin: matches your disc"
 
-# Compile nuon-sdk-decomp's NISE source with the SDK's mgcc (March 2001)
-# and the compiler differences in its fixup-may2001.py, and compare each
-# function src/nise/ismerlin.txt lists with the original.
-match: build/orig/stamp
+# Compile nuon-sdk-decomp's NISE source as the game's was built (the SDK's
+# mgcc made like the May 2001 SDK's, build/sdk-may2001, and the compiler
+# differences in fixup-may2001.py), and compare each function
+# src/nise/ismerlin.txt lists with the original.
+match: build/orig/stamp build/sdk-may2001
 	$(PYTHON) $(UTILS)/nuon-cmatch.py \
-		--sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
+		--sdk build/sdk-may2001 --ref $(NUON_REF)/vmlabs \
 		--program build/orig/programs/ismerlin.run \
 		--symbols src/nise/ismerlin.txt --fixup $(UTILS)/fixup-may2001.py --cflags=-Os \
 		$(NUON_DECOMP)/src/libnise-may2001/NISElib.c
 
 # The NUON SDK libraries rebuilt from source (nuon-sdk-decomp's
 # configurations), two ways: as the SDK built them (its tools and flags),
-# into build/libs/sdk, and with the March 2001 mgcc and fixup-may2001.py,
-# as this game's libraries were built, into build/libs/game.
+# into build/libs/sdk, and as this game's libraries were built, into
+# build/libs/game: the sources as the SDK release of May 2001 had them, with
+# the SDK's Linux tools made like that release's (build/sdk-may2001:
+# nuon-ccpatch.py, the patterns its compiler lacked, its 32-bit
+# BIGGEST_ALIGNMENT, __nedf2 comparisons and llama 2.74's shorter forms) and
+# fixup-may2001.py; and newlib's string functions, as its memcpy and
+# memmove were, into build/libs/newlib.
 NUON_UPSTREAM ?= $(NUON_DECOMP)/upstream
-LIBCONFIGS = c m gcc io iostream stdcxx mutil mml2d mml3d mgl jpeg m3dl mltxt
-build/libs/stamp:
+LIBCONFIGS = c m gcc io iostream stdcxx mutil mml2d mml3d mgl jpeg m3dl mltxt \
+	nise rombios crt0 crtend
+build/sdk-may2001:
+	$(PYTHON) $(UTILS)/nuon-ccpatch.py $(NUON_SDK) $@
+
+build/libs/stamp: build/sdk-may2001
 	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
 		--upstream $(NUON_UPSTREAM) --archive-dir build/libs/sdk \
 		$(LIBCONFIGS:%=$(NUON_DECOMP)/libs/%.toml)
-	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk $(NUON_SDK) --ref $(NUON_REF)/vmlabs \
+	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk build/sdk-may2001 --ref $(NUON_REF)/vmlabs \
 		--upstream $(NUON_UPSTREAM) --archive-dir build/libs/game \
-		--force-toolchain linux --fixup $(UTILS)/fixup-may2001.py \
+		--force-toolchain linux --fixup $(UTILS)/fixup-may2001.py --variant may2001 \
 		$(LIBCONFIGS:%=$(NUON_DECOMP)/libs/%.toml)
+	$(PYTHON) $(UTILS)/nuon-libmatch.py --sdk build/sdk-may2001 --ref $(NUON_REF)/vmlabs \
+		--upstream $(NUON_UPSTREAM) --archive-dir build/libs/newlib libs/newlib-string.toml
 	@touch $@
 
 # src/symbols/<program>.sym: the NUON SDK library functions in each
@@ -97,7 +109,7 @@ build/libs/stamp:
 # the SDK's own libraries, and the BIOS entry points.
 symbols: build/orig/stamp build/libs/stamp
 	$(PYTHON) $(UTILS)/nuon-sigscan.py \
-		--libs game=build/libs/game --libs sdk=build/libs/sdk \
+		--libs game=build/libs/game --libs newlib=build/libs/newlib --libs sdk=build/libs/sdk \
 		--libs official=$(NUON_REF)/official --libs sdk2=$(NUON_REF)/vmlabs/lib \
 		--libs linux-sdk=$(NUON_REF)/linux-sdk --libs extra=$(NUON_REF)/extra \
 		--symbols src/symbols build/orig/nuon.run build/orig/programs/*.run
@@ -106,7 +118,8 @@ symbols: build/orig/stamp build/libs/stamp
 # source.
 libs: build/orig/stamp build/libs/stamp
 	$(PYTHON) $(UTILS)/nuon-libcover.py --rebuilt sdk=build/libs/sdk \
-		--rebuilt game=build/libs/game --markdown docs/libraries.md \
+		--rebuilt game=build/libs/game --rebuilt newlib=build/libs/newlib \
+		--markdown docs/libraries.md \
 		$(foreach p,$(PROGRAMS),$(call orig,$(p))=src/symbols/$(p).sym)
 
 # Regenerate src/asm and src/layout from the originals, overwriting them,
@@ -122,4 +135,5 @@ import: build/orig/stamp
 		cp build/import/$$p/layout.json src/layout/$$p.json; done
 
 clean:
-	rm -rf build/data build/import build/libs build/*.run build/programs.dat build/disc.bin
+	rm -rf build/data build/import build/libs build/*.run build/programs.dat build/disc.bin \
+		build/sdk-may2001
