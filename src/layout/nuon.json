@@ -9,8 +9,184 @@
    {
     "kind": "code",
     "offset": 0,
-    "size": 31532,
+    "size": 10112,
     "file": "sysram-000000.s"
+   },
+   {
+    "kind": "object",
+    "offset": 10112,
+    "size": 252,
+    "lib": "game/libgcc.a(__main.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 10364,
+    "size": 228,
+    "file": "sysram-00287c.s"
+   },
+   {
+    "kind": "object",
+    "offset": 10592,
+    "size": 152,
+    "lib": "newlib/libc.a(memmove.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 10744,
+    "size": 8,
+    "file": "sysram-0029f8.s"
+   },
+   {
+    "kind": "object",
+    "offset": 10752,
+    "size": 160,
+    "lib": "game/libc.a(memset.o)",
+    "section": "text"
+   },
+   {
+    "kind": "object",
+    "offset": 10912,
+    "size": 80,
+    "lib": "game/libc.a(strcmp.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 10992,
+    "size": 16,
+    "file": "sysram-002af0.s"
+   },
+   {
+    "kind": "object",
+    "offset": 11008,
+    "size": 64,
+    "lib": "game/libc.a(strcpy.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 11072,
+    "size": 64,
+    "file": "sysram-002b40.s"
+   },
+   {
+    "kind": "object",
+    "offset": 11136,
+    "size": 112,
+    "lib": "game/libc.a(strncpy.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 11248,
+    "size": 16,
+    "file": "sysram-002bf0.s"
+   },
+   {
+    "kind": "object",
+    "offset": 11264,
+    "size": 164,
+    "lib": "sdk/libc.a(vsprintf.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 11428,
+    "size": 8028,
+    "file": "sysram-002ca4.s"
+   },
+   {
+    "kind": "object",
+    "offset": 19456,
+    "size": 76,
+    "lib": "game/libc.a(dtoastub.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 19532,
+    "size": 340,
+    "file": "sysram-004c4c.s"
+   },
+   {
+    "kind": "object",
+    "offset": 19872,
+    "size": 788,
+    "lib": "game/libc.a(findfp.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 20660,
+    "size": 12,
+    "file": "sysram-0050b4.s"
+   },
+   {
+    "kind": "object",
+    "offset": 20672,
+    "size": 896,
+    "lib": "game/libc.a(fvwrite.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 21568,
+    "size": 160,
+    "file": "sysram-005440.s"
+   },
+   {
+    "kind": "object",
+    "offset": 21728,
+    "size": 248,
+    "lib": "game/libc.a(locale.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 21976,
+    "size": 680,
+    "file": "sysram-0055d8.s"
+   },
+   {
+    "kind": "object",
+    "offset": 22656,
+    "size": 88,
+    "lib": "game/libc.a(mbtowc.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 22744,
+    "size": 616,
+    "file": "sysram-0058d8.s"
+   },
+   {
+    "kind": "object",
+    "offset": 23360,
+    "size": 860,
+    "lib": "game/libc.a(bget.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 24220,
+    "size": 6852,
+    "file": "sysram-005e9c.s"
+   },
+   {
+    "kind": "object",
+    "offset": 31072,
+    "size": 380,
+    "lib": "official/libc.a(filer.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 31452,
+    "size": 80,
+    "file": "sysram-007adc.s"
    },
    {
     "kind": "data",
@@ -21,26 +197,216 @@
    {
     "kind": "code",
     "offset": 31602,
-    "size": 4508,
+    "size": 110,
     "file": "sysram-007b72.s"
    },
    {
+    "kind": "object",
+    "offset": 31712,
+    "size": 76,
+    "lib": "newlib/libc.a(memcpy.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 31788,
+    "size": 3796,
+    "file": "sysram-007c2c.s"
+   },
+   {
+    "kind": "object",
+    "offset": 35584,
+    "size": 128,
+    "lib": "official/libc.a(open.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 35712,
+    "size": 96,
+    "file": "sysram-008b80.s"
+   },
+   {
+    "kind": "object",
+    "offset": 35808,
+    "size": 100,
+    "lib": "official/libc.a(sbrk.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 35908,
+    "size": 124,
+    "file": "sysram-008c44.s"
+   },
+   {
+    "kind": "object",
+    "offset": 36032,
+    "size": 80,
+    "lib": "game/libc.a(callocr.o)",
+    "section": "text"
+   },
+   {
     "kind": "data",
-    "offset": 36110,
-    "size": 68,
-    "file": "sysram-008d0e.bin"
+    "offset": 36112,
+    "size": 66,
+    "file": "sysram-008d10.bin"
    },
    {
     "kind": "code",
     "offset": 36178,
-    "size": 1916,
+    "size": 334,
     "file": "sysram-008d52.s"
+   },
+   {
+    "kind": "object",
+    "offset": 36512,
+    "size": 376,
+    "lib": "game/libgcc.a(_adddf3.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 36888,
+    "size": 8,
+    "file": "sysram-009018.s"
+   },
+   {
+    "kind": "object",
+    "offset": 36896,
+    "size": 92,
+    "lib": "official/libgcc.a(_cmpdf2.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 36988,
+    "size": 4,
+    "file": "sysram-00907c.s"
+   },
+   {
+    "kind": "object",
+    "offset": 36992,
+    "size": 244,
+    "lib": "official/libgcc.a(_divdf3.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 37236,
+    "size": 12,
+    "file": "sysram-009174.s"
+   },
+   {
+    "kind": "object",
+    "offset": 37248,
+    "size": 64,
+    "lib": "official/libgcc.a(_divsi3.o)",
+    "section": "text"
+   },
+   {
+    "kind": "object",
+    "offset": 37312,
+    "size": 100,
+    "lib": "official/libgcc.a(_fixdfsi.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 37412,
+    "size": 28,
+    "file": "sysram-009224.s"
+   },
+   {
+    "kind": "object",
+    "offset": 37440,
+    "size": 100,
+    "lib": "official/libgcc.a(_floatsidf.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 37540,
+    "size": 28,
+    "file": "sysram-0092a4.s"
+   },
+   {
+    "kind": "object",
+    "offset": 37568,
+    "size": 300,
+    "lib": "official/libgcc.a(_muldf3.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 37868,
+    "size": 116,
+    "file": "sysram-0093ec.s"
+   },
+   {
+    "kind": "object",
+    "offset": 37984,
+    "size": 108,
+    "lib": "game/libgcc.a(_udivsi3.o)",
+    "section": "text"
+   },
+   {
+    "kind": "code",
+    "offset": 38092,
+    "size": 2,
+    "file": "sysram-0094cc.s"
    },
    {
     "kind": "data",
     "offset": 38094,
-    "size": 13422,
+    "size": 258,
     "file": "sysram-0094ce.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 38352,
+    "size": 4,
+    "lib": "game/libgcc.a(__main.o)",
+    "section": "data"
+   },
+   {
+    "kind": "data",
+    "offset": 38356,
+    "size": 852,
+    "file": "sysram-0095d4.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 39208,
+    "size": 24,
+    "lib": "game/libc.a(bget.o)",
+    "section": "data"
+   },
+   {
+    "kind": "object",
+    "offset": 39232,
+    "size": 8,
+    "lib": "official/libc.a(sbrk.o)",
+    "section": "data"
+   },
+   {
+    "kind": "data",
+    "offset": 39240,
+    "size": 24,
+    "file": "sysram-009948.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 39264,
+    "size": 4,
+    "lib": "game/libgcc.a(__main.o)",
+    "section": "bss"
+   },
+   {
+    "kind": "data",
+    "offset": 39268,
+    "size": 12248,
+    "file": "sysram-009964.bin"
    },
    {
     "kind": "code",
@@ -51,8 +417,21 @@
    {
     "kind": "data",
     "offset": 58314,
-    "size": 2898,
+    "size": 2502,
     "file": "sysram-00e3ca.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 60816,
+    "size": 60,
+    "lib": "game/libc.a(locale.o)",
+    "section": "rodata"
+   },
+   {
+    "kind": "data",
+    "offset": 60876,
+    "size": 336,
+    "file": "sysram-00edcc.bin"
    }
   ]
  },

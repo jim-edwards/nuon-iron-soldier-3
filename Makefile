@@ -23,7 +23,7 @@ UTILS = $(NUON_DECOMP)/tools
 PROGRAMS = nuon mcp menu newgame levelsel weaponsel fmv gameend credits ismerlin
 orig = $(if $(filter nuon,$(1)),build/orig/nuon.run,build/orig/programs/$(1).run)
 
-.PHONY: all check disc match symbols libs import clean
+.PHONY: all check disc match symbols libs place import clean
 
 all: check
 
@@ -39,13 +39,20 @@ build/orig/stamp:
 		{ echo "$(DISC) is not the expected disc"; rm -rf build/orig; exit 1; }
 	@touch $@
 
-# Each program: its code from src/asm/<program>, its data from the disc,
+# Each program: its code from src/asm/<program>, the library objects
+# src/layout/<program>.objects.json places linked from the libraries
+# rebuilt from source (build/libs) and the SDK's, its data from the disc,
 # cut where src/layout/<program>.json says.
-build/%.run: build/orig/stamp src/layout/%.json $(wildcard src/asm/*/*.s)
+LIBS = --libs game=build/libs/game --libs newlib=build/libs/newlib \
+	--libs sdk=build/libs/sdk --libs official=$(NUON_REF)/official \
+	--libs sdk2=$(NUON_REF)/vmlabs/lib
+build/%.run: build/orig/stamp build/libs/stamp src/layout/%.json \
+		src/layout/%.objects.json $(wildcard src/asm/*/*.s)
 	$(PYTHON) $(UTILS)/nuon-split.py --tools $(NUON_TOOLS) --data-only \
 		--pieces src/layout/$*.json $(call orig,$*) build/data/$*
 	$(PYTHON) $(UTILS)/nuon-relink.py --tools $(NUON_TOOLS) \
-		--orig $(call orig,$*) --split build/data/$* --src src/asm/$* -o $@
+		--orig $(call orig,$*) --split build/data/$* --src src/asm/$* \
+		--objects src/layout/$*.objects.json $(LIBS) -o $@
 
 check: $(PROGRAMS:%=build/%.run)
 	@for p in $(PROGRAMS); do \
@@ -122,17 +129,29 @@ libs: build/orig/stamp build/libs/stamp
 		--markdown docs/libraries.md \
 		$(foreach p,$(PROGRAMS),$(call orig,$(p))=src/symbols/$(p).sym)
 
+# src/layout/<program>.objects.json: where the library objects are in each
+# program, each checked byte for byte linked there (docs/objects/).
+place: build/orig/stamp build/libs/stamp
+	@mkdir -p docs/objects
+	for p in $(PROGRAMS); do \
+		o=$$( [ $$p = nuon ] && echo build/orig/nuon.run || echo build/orig/programs/$$p.run ); \
+		$(PYTHON) $(UTILS)/nuon-libplace.py --tools $(NUON_TOOLS) $(LIBS) \
+			--symbols src/symbols/$$p.sym --markdown docs/objects/$$p.md \
+			$$o src/layout/$$p.objects.json || exit 1; done
+
 # Regenerate src/asm and src/layout from the originals, overwriting them,
-# with the names in src/symbols. Only for programs nobody has worked on
-# yet.
+# with the names in src/symbols, leaving out what the library objects in
+# src/layout/<program>.objects.json are. Only for programs nobody has
+# worked on yet.
 import: build/orig/stamp
 	for p in $(PROGRAMS); do \
 		o=$$( [ $$p = nuon ] && echo build/orig/nuon.run || echo build/orig/programs/$$p.run ); \
+		rm -rf build/import/$$p src/asm/$$p; \
 		$(PYTHON) $(UTILS)/nuon-split.py --tools $(NUON_TOOLS) --code-ranges \
-			--symbols src/symbols/$$p.sym \
+			--symbols src/symbols/$$p.sym --objects src/layout/$$p.objects.json \
 			$$o build/import/$$p && mkdir -p src/asm/$$p && \
 		cp build/import/$$p/*.s src/asm/$$p/ && \
-		cp build/import/$$p/layout.json src/layout/$$p.json; done
+		cp build/import/$$p/layout.json src/layout/$$p.json || exit 1; done
 
 clean:
 	rm -rf build/data build/import build/libs build/*.run build/programs.dat build/disc.bin \

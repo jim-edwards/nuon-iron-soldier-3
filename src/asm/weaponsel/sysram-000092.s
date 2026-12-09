@@ -1234,7 +1234,7 @@
 	mv_s	#$80292dc0,r0
 	mv_s	#0,r1
 	mv_s	#36,r2
-	jsr	$802888a0,nop
+	jsr	$802888a0,nop	; memset
 	mv_s	r31,r10
 	mv_s	#$80292de4,r0
 	mv_s	#0,r1
@@ -1243,13 +1243,13 @@
 	pad
 	mv_s	#64,r2
 }
-	jsr	$802888a0,nop
+	jsr	$802888a0,nop	; memset
 	mv_s	r31,r10
 	mv_s	#$80292e24,r0
 	mv_s	#0,r1
 	mv_s	#64,r2
 {	pad
-	jsr	$802888a0,nop
+	jsr	$802888a0,nop	; memset
 }
 	mv_s	#$80292dc0,r10
 	mv_s	#-1,r11
@@ -1946,7 +1946,7 @@
 	nop
 	mv_s	r11,r1
 	mv_s	r29,r2
-	jsr	$80288800,nop
+	jsr	$80288800,nop	; memmove
 	mv_s	r31,r28
 	jsr	$80000050,nop	; _synccache
 	add	#16,r31

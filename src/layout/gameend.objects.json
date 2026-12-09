@@ -1,0 +1,345 @@
+{
+ "objects": [
+  {
+   "lib": "game/libgcc.a(__main.o)",
+   "sections": {
+    "text": [
+     2148393504,
+     252
+    ],
+    "data": [
+     2148484508,
+     4
+    ],
+    "bss": [
+     2148421948,
+     4
+    ]
+   },
+   "symbols": {
+    "___CTOR_LIST__": 2148457728,
+    "___DTOR_LIST__": 2148457736
+   }
+  },
+  {
+   "lib": "game/libc.a(bget.o)",
+   "sections": {
+    "text": [
+     2148393920,
+     860
+    ],
+    "data": [
+     2148484512,
+     24
+    ]
+   },
+   "symbols": {
+    "_heap_size": 16,
+    "_heap_start": 2148506368,
+    "_memcpy": 2148394848,
+    "_memset": 2148395104,
+    "_sbrk": 2148395264,
+    "_set_heaptop": 2148395336
+   }
+  },
+  {
+   "lib": "newlib/libc.a(memcpy.o)",
+   "sections": {
+    "text": [
+     2148394848,
+     76
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "newlib/libc.a(memmove.o)",
+   "sections": {
+    "text": [
+     2148394944,
+     152
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "game/libc.a(memset.o)",
+   "sections": {
+    "text": [
+     2148395104,
+     160
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libc.a(sbrk.o)",
+   "sections": {
+    "text": [
+     2148395264,
+     100
+    ],
+    "data": [
+     2148484548,
+     8
+    ]
+   },
+   "symbols": {
+    "_heap_start": 2148506368
+   }
+  },
+  {
+   "lib": "game/libc.a(strcmp.o)",
+   "sections": {
+    "text": [
+     2148395392,
+     80
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "game/libc.a(strcpy.o)",
+   "sections": {
+    "text": [
+     2148395488,
+     64
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "game/libc.a(strncmp.o)",
+   "sections": {
+    "text": [
+     2148395616,
+     92
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "game/libc.a(strncpy.o)",
+   "sections": {
+    "text": [
+     2148395712,
+     112
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "sdk/libc.a(vsprintf.o)",
+   "sections": {
+    "text": [
+     2148395840,
+     164
+    ]
+   },
+   "symbols": {
+    "__impure_ptr": 2148485360,
+    "_vfprintf": 2148396438
+   }
+  },
+  {
+   "lib": "game/libc.a(dtoastub.o)",
+   "sections": {
+    "text": [
+     2148404032,
+     76
+    ]
+   },
+   "symbols": {
+    "__dtoa_r": 2148408472,
+    "__impure_ptr": 2148485360
+   }
+  },
+  {
+   "lib": "game/libc.a(findfp.o)",
+   "sections": {
+    "text": [
+     2148404448,
+     788
+    ]
+   },
+   "symbols": {
+    "___sclose": 2148407876,
+    "___sread": 2148407520,
+    "___sseek": 2148407756,
+    "___swrite": 2148407620,
+    "__fwalk": 2148406144,
+    "__impure_ptr": 2148485360,
+    "__malloc_r": 2148407104,
+    "_fflush": 2148404128,
+    "_memset": 2148395104
+   }
+  },
+  {
+   "lib": "game/libc.a(fvwrite.o)",
+   "sections": {
+    "text": [
+     2148405248,
+     896
+    ]
+   },
+   "symbols": {
+    "___swsetup": 2148403648,
+    "_fflush": 2148404128,
+    "_memchr": 2148407328,
+    "_memmove": 2148394944
+   }
+  },
+  {
+   "lib": "game/libc.a(locale.o)",
+   "sections": {
+    "text": [
+     2148406304,
+     248
+    ],
+    "rodata": [
+     2148487636,
+     60
+    ]
+   },
+   "symbols": {
+    "__impure_ptr": 2148485360,
+    "_strcmp": 2148395392
+   }
+  },
+  {
+   "lib": "game/libc.a(mbtowc.o)",
+   "sections": {
+    "text": [
+     2148407232,
+     88
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libc.a(filer.o)",
+   "sections": {
+    "text": [
+     2148414784,
+     380
+    ]
+   },
+   "symbols": {
+    "_close": 2148419616,
+    "_errno": 2148457724,
+    "_lseek": 2148415328,
+    "_open": 2148419200,
+    "_read": 2148419328,
+    "_write": 2148419424
+   }
+  },
+  {
+   "lib": "official/libc.a(open.o)",
+   "sections": {
+    "text": [
+     2148419200,
+     128
+    ]
+   },
+   "symbols": {
+    "__FileOpen": 2147484056,
+    "___errno": 2148419680
+   }
+  },
+  {
+   "lib": "game/libc.a(callocr.o)",
+   "sections": {
+    "text": [
+     2148419520,
+     80
+    ]
+   },
+   "symbols": {
+    "__malloc_r": 2148407104,
+    "_memset": 2148395104
+   }
+  },
+  {
+   "lib": "game/libgcc.a(_adddf3.o)",
+   "sections": {
+    "text": [
+     2148420288,
+     376
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libgcc.a(_cmpdf2.o)",
+   "sections": {
+    "text": [
+     2148420672,
+     92
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libgcc.a(_divdf3.o)",
+   "sections": {
+    "text": [
+     2148420768,
+     244
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libgcc.a(_divsi3.o)",
+   "sections": {
+    "text": [
+     2148421024,
+     64
+    ]
+   },
+   "symbols": {
+    "__udivsi3": 2148421780
+   }
+  },
+  {
+   "lib": "official/libgcc.a(_fixdfsi.o)",
+   "sections": {
+    "text": [
+     2148421088,
+     100
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libgcc.a(_floatsidf.o)",
+   "sections": {
+    "text": [
+     2148421216,
+     100
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "official/libgcc.a(_muldf3.o)",
+   "sections": {
+    "text": [
+     2148421344,
+     300
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "game/libgcc.a(_udivsi3.o)",
+   "sections": {
+    "text": [
+     2148421760,
+     108
+    ]
+   },
+   "symbols": {}
+  }
+ ]
+}

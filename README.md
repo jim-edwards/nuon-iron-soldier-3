@@ -36,8 +36,17 @@ from the SDK builds and have no source anywhere.
 - Each program was packed by coffpack into one section that mixes code and
   data. `src/layout/<program>.json` cuts it into pieces: the stretches that
   are code (found by nuon-sdk-decomp's `nuon-split.py --code-ranges`) are in
-  `src/asm/<program>/` as assembly, about 1.35 MB of code across the ten
-  programs; the rest is data, taken from your disc.
+  `src/asm/<program>/` as assembly; the rest is data, taken from your disc.
+- **The library objects are linked from the libraries.** The programs kept
+  no symbol table, so `make place` (nuon-sdk-decomp's `nuon-libplace.py`)
+  works out where each library object is from its functions and its
+  relocations, and checks it byte for byte linked there:
+  `src/layout/<program>.objects.json` and `docs/objects/`. 328 objects
+  across the ten programs (86 KB of their code, and their data) are linked
+  from nuon-sdk-decomp's rebuilds of the libraries from source (or the
+  SDK's archives) instead of kept as assembly or taken from the disc. Those
+  left are other builds of the C library's `vfprintf`, `stdio` and
+  `mprec`, NISE, libgcc's `_bb` and, in three programs, `ungetc`.
 - **The library code is named.** `src/symbols/<program>.sym` (`make
   symbols`) lists the NUON SDK library functions in each program, about
   110 to 210 per program: those whose code matches an SDK build, the other
@@ -87,14 +96,19 @@ You need your disc image of Iron Soldier 3 (USA), `isoinfo`, a checkout of
 [nuon-sdk-decomp](https://github.com/jim-edwards/nuon-sdk-decomp) (its
 `tools` do the work; its reference trees for `make symbols` and `make
 match`), a build of [nuon-llvm](https://github.com/jim-edwards/nuon-llvm)
-for `llvm-mc` and `llvm-objdump`, and for `make match` a clone of
-[cubanismo/nuon-sdk](https://github.com/cubanismo/nuon-sdk).
+for `llvm-mc` and `llvm-objdump`, and a clone of
+[cubanismo/nuon-sdk](https://github.com/cubanismo/nuon-sdk) with Wine:
+`make check` links the library objects from the libraries, which it first
+rebuilds from source with the SDK's tools (nuon-sdk-decomp's `make ref`
+and `make upstream` give the reference trees and newlib and gcc sources).
 
 ```sh
-make check DISC="path/to/Iron Soldier 3 (USA).bin" NUON_LLVM=../nuon-llvm
+make check DISC="path/to/Iron Soldier 3 (USA).bin" NUON_LLVM=../nuon-llvm \
+    NUON_DECOMP=../nuon-sdk-decomp NUON_SDK=../nuon-sdk   # builds the libraries first
 make disc DISC="path/to/Iron Soldier 3 (USA).bin"     # build/disc.bin
 make libs NUON_DECOMP=../nuon-sdk-decomp NUON_SDK=../nuon-sdk   # docs/libraries.md
 make symbols NUON_DECOMP=../nuon-sdk-decomp          # src/symbols
+make place NUON_DECOMP=../nuon-sdk-decomp NUON_SDK=../nuon-sdk  # src/layout/*.objects.json
 make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 ```
 
@@ -102,9 +116,8 @@ make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 
 1. Decompile the rest of NISE (about 25 functions left, in
    nuon-sdk-decomp), then VM Labs' other library code with no source.
-2. Find each program's object boundaries (the programs kept no symbol
-   table), so that the library objects can be linked from the libraries
-   as Space Invaders XL's are, instead of kept as assembly here.
+2. Rebuild the last library objects (`vfprintf`, `stdio`, `mprec`, NISE's
+   `NISECommRecvISRCore`, `_bb`), so they link from source too.
 3. Carry on with the game's code in `src/c/ismerlin/game`, naming functions
    and globals as their purpose becomes clear.
 4. Look for the compiler that built the game's code (see Space Invaders
@@ -116,6 +129,8 @@ make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 - `Makefile`: extracting, rebuilding, checking, matching.
 - `src/asm/<program>/`: the code stretches as assembly.
 - `src/layout/<program>.json`: where each program's code and data pieces are.
+- `src/layout/<program>.objects.json`: where its library objects are
+  (`make place`), and `docs/objects/<program>.md` the list.
 - `src/symbols/<program>.sym`: the library functions and BIOS entry points
   in each program (`make symbols`).
 - `src/nise/<program>.txt`: address and name of each NISE function whose

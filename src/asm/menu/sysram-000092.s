@@ -9,7 +9,7 @@
 	add	r0,r0
 	add	r0,r0
 	ld_s	rz,r29
-{	jsr	$80239c00
+{	jsr	$80239c00	; memmove
 	mul	r1,r2,>>acshift,r2
 	sub	#16,r31
 }
@@ -1593,7 +1593,7 @@
 	mv_s	#$80248024,r10
 	mv_s	#$80248020,r11
 	ld_s	(r11),r0
-{	jsr	$80239ca0
+{	jsr	$80239ca0	; memset
 	ld_s	(r10),r2
 }
 	nop

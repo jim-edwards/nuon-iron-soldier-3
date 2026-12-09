@@ -769,7 +769,7 @@
 	st_s	r10,(r11)
 	ld_s	(r29),r2
 	nop
-{	jsr	$800afb80
+{	jsr	$800afb80	; memmove
 	mul	r10,r2,>>acshift,r2
 }
 	add	#16,r0,r1
