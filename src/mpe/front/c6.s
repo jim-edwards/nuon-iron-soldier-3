@@ -1,12 +1,13 @@
-; sysram +$21cab0: 2972 bytes, run at $20300440 (loaded at $8024cab0)
+; A part of the video decoder (see c1.s), swapped in where it runs.
 
 	.section code
 	.origin $20300440
 
+Entry:
 L_0440:
 	ld_s	$20100118,r12
 {	bra	cf0lo,L_0440,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 	cmp	#0,r3
 }
 	bra	ne,L_0456,nop
@@ -42,7 +43,7 @@ L_0482:
 	and	#-2,<>#-10,r14
 	bra	L_06ca
 	nop
-	st_s	#5,$20501200
+	st_s	#5,vldcmd
 L_04b2:
 {	and	#1,r1,r1
 	push	v2
@@ -71,11 +72,11 @@ L_04b2:
 	add	r19,>>#6,r12
 L_04f0:
 	bra	cf0lo,L_04f0,nop
-	st_s	r12,$20501240
+	st_s	r12,vldbits
 	asl	#8,r14
 L_04fa:
 {	bra	cf0lo,L_04fa,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	bits	#5,>>#0,r19
 	add	r19,>>#-2,r14
@@ -89,7 +90,7 @@ L_04fa:
 }
 {	lsr	#26,r8,r12
 	mul	#1,r8,>>#-2,r8
-	st_s	#2,$20501240
+	st_s	#2,vldbits
 }
 L_0528:
 {	pad
@@ -110,7 +111,7 @@ L_0528:
 L_054a:
 	bra	cf0lo,L_054a,nop
 {	addm	r9,r12,r12
-	st_s	#1,$20501240
+	st_s	#1,vldbits
 	asl	#1,r8
 }
 L_0558:
@@ -125,7 +126,7 @@ L_0558:
 	and	#-32,r9,r9
 L_0576:
 	bra	cf0lo,L_0576,nop
-	st_s	#5,$20501240
+	st_s	#5,vldbits
 	add	r8,r9
 L_0580:
 	bra	L_0600,nop
@@ -133,7 +134,7 @@ L_0584:
 	push	v2,rz
 	jsr	$2030037e,nop
 	pop	v2,rz
-	st_s	#2,$20501200
+	st_s	#2,vldcmd
 	rts	nop
 L_0592:
 {	push	v6,rz
@@ -141,18 +142,18 @@ L_0592:
 }
 L_0596:
 {	bra	cf0lo,L_0596,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	nop
 	lsr	#17,r8,r9
 	cmp	#15,r9
 	jmp	ne,L_05b2,nop
-{	st_s	#11,$20501240
+{	st_s	#11,vldbits
 	bra	L_0596,nop
 }
 L_05b2:
 {	bra	cf0lo,L_05b2,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	nop
 	lsr	#17,r8,r9
@@ -161,7 +162,7 @@ L_05b2:
 	msb	r8,r12
 	mv_s	#$20100560,r16
 }
-	st_s	#11,$20501240
+	st_s	#11,vldbits
 {	bra	L_05b2,nop
 	add	#33,r14
 }
@@ -199,7 +200,7 @@ L_0600:
 }
 L_061e:
 {	bra	cf0lo,L_061e,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 	copy	r14,r9
 }
 	btst	#5,r14
@@ -254,11 +255,11 @@ L_06a0:
 	bra	ne,L_06ae
 	add	r9,r10
 	st_s	r10,$20501220
-	st_s	#2,$20501200
+	st_s	#2,vldcmd
 L_06ae:
 	st_s	r10,$2010016c
 	nop
-	st_s	#5,$20501200
+	st_s	#5,vldcmd
 {	jsr	L_075c
 	mv_s	#$e0e,r10
 }
@@ -309,7 +310,7 @@ L_072a:
 	jmp	ne,L_072a,nop
 L_0736:
 {	bra	cf0lo,L_0736,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	st_s	r14,$2010014c
 	lsr	#5,r8,r9
@@ -560,13 +561,13 @@ L_0964:
 L_098a:
 	bra	cf0lo,L_098a,nop
 	pop	v1
-	st_s	r24,$20501240
+	st_s	r24,vldbits
 {	bra	L_061e,nop
 	ld_s	$20100148,r14
 }
 L_099c:
 {	bra	cf0lo,L_099c,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	st_s	r23,(xy)
 {	pad
@@ -580,14 +581,14 @@ L_09b0:
 }
 {	asl	#5,r12,r8
 	mul	r11,r9,>>r12,r9
-	st_s	r5,$20501240
+	st_s	r5,vldbits
 }
 	nop
 L_09ca:
 	bra	cf0lo,L_09ca,nop
 {	pad
 	sub	r8,r10,r12
-	st_s	#1,$20501240
+	st_s	#1,vldbits
 }
 {	cmp	#896,r8
 	addm	r9,r12,r12
@@ -598,15 +599,15 @@ L_09e6:
 {	jmp	eq,L_0a02,nop
 	ld_s	(r12),r17
 }
-	st_s	r20,$20501240
+	st_s	r20,vldbits
 	lsr	#24,r17,r12
 L_09f8:
 	bra	cf0lo,L_09f8,nop
-	st_s	r12,$20501240
+	st_s	r12,vldbits
 	nop
 L_0a02:
 {	bra	cf0lo,L_0a02,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 	sub	r19,r19
 }
 {	pad
@@ -623,7 +624,7 @@ L_0a1c:
 	btst	#27,r8
 }
 {	jmp	ne,L_0a42
-	st_s	#1,$20501240
+	st_s	#1,vldbits
 	addr	#0,rx
 	dec	rc1
 	asl	#5,r12
@@ -640,13 +641,13 @@ L_0a42:
 {	addm	r21,r13,r13
 	lsr	#24,r19,r12
 }
-	st_s	r13,$20501240
+	st_s	r13,vldbits
 	btst	#0,r6
 L_0a54:
 	bra	cf0lo,L_0a54,nop
 	bra	ne,L_0a9c
 {	bra	c1ne,L_099c
-	st_s	r12,$20501240
+	st_s	r12,vldbits
 	addr	#$10000,rx
 }
 	bra	L_0964
@@ -660,31 +661,31 @@ L_0a72:
 	btst	#27,r8
 }
 {	jmp	eq,L_0a8c,nop
-	st_s	r6,$20501240
+	st_s	r6,vldbits
 }
 	nop
 L_0a82:
 	bra	cf0lo,L_0a82,nop
-	st_s	r6,$20501240
+	st_s	r6,vldbits
 	nop
 L_0a8c:
 {	bra	cf0lo,L_0a8c,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	bra	L_0a1c
 	msb	r8,r12
 	nop
 L_0a9c:
 {	bra	cf0lo,L_0a9c,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
-	st_s	r6,$20501240
+	st_s	r6,vldbits
 	btst	#27,r8
 	jmp	eq,L_0aba,nop
 L_0aae:
 	bra	cf0lo,L_0aae,nop
 {	jmp	L_0aba,nop
-	st_s	r6,$20501240
+	st_s	r6,vldbits
 }
 L_0aba:
 	bra	c1ne,L_099c

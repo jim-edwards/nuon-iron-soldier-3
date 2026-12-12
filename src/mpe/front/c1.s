@@ -1,8 +1,21 @@
-; sysram +$21ba80: 1492 bytes, run at $20300000 (loaded at $8024ba80)
+; The video decoder, on MPE 1, which has the variable-length decoder (VLD)
+; that reads a compressed bitstream (vldcmd, vldbits, vlddata). This is its
+; resident part, at $20300000: start-up, the bitstream routines, and the
+; first of the parts it swaps in; c2.s to c6.s are the other parts, each
+; assembled where it runs, kept after this one:
+;
+;   c2.s  86 bytes, at $2030037c (where it runs is a guess: one call fits)
+;   c3.s  at $20300320
+;   c4.s  at $203003c2 (a guess: six calls fit)
+;   c5.s  100 bytes, no calls: where it runs isn't known
+;   c6.s  at $20300440
+;
+; Kept in menu, levelsel, weaponsel, fmv and credits, at sysram +$21ba80 in menu.
 
 	.section code
 	.origin $20300000
 
+Start:
 L_0000:
 	mv_s	#1000,r8
 L_0004:
@@ -42,13 +55,13 @@ L_0058:
 {	mv_s	r12,r13
 	bits	#7,>>#24,r12
 }
-{	st_s	r12,$20501240
+{	st_s	r12,vldbits
 	sub	r12,r11
 }
 	bits	#1,>>r11,r9
 L_006e:
 {	bra	cf0lo,L_006e,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 {	rts
 	mul	#6,r9,>>#0,r9
@@ -311,20 +324,20 @@ L_02fe:
 	jsr	L_0092,nop
 }
 	jmp	L_0440,nop
-	st_s	#1,$20501200
+	st_s	#1,vldcmd
 	nop
 	bra	L_031c,nop
 L_031c:
 	jmp	cf1lo,L_031c,nop
 L_0320:
 {	bra	cf0lo,L_0320,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
-	st_s	#8,$20501240
+	st_s	#8,vldbits
 	lsr	#20,r8,r9
 L_0330:
 {	bra	cf0lo,L_0330,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 	cmp	#0,r9
 }
 {	jmp	eq,L_0346,nop
@@ -458,8 +471,8 @@ L_0448:
 	st_v	v0,$20100130
 	st_v	v0,$20100140
 	st_s	#$1000000,$20100140
-	st_s	#4,$20501200
-	st_s	#3,$20501200
+	st_s	#4,vldcmd
+	st_s	#3,vldcmd
 	push	v0
 L_049c:
 	ld_s	mdmactl,r3
@@ -523,7 +536,7 @@ L_0562:
 	st_s	#0,rv
 L_0582:
 	st_s	#8,intctl
-	st_s	#1,$20501200
+	st_s	#1,vldcmd
 	nop
 	nop
 	nop
@@ -532,7 +545,7 @@ L_0594:
 	bra	cf1lo,L_0594,nop
 L_0598:
 {	bra	cf0lo,L_0598,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	nop
 	lsr	#20,r8

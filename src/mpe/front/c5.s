@@ -1,8 +1,9 @@
-; sysram +$21ca40: 100 bytes, run at $20300ca0 (loaded at $8024ca40)
+; A part of the video decoder (see c1.s), swapped in where it runs.
 
 	.section code
 	.origin $20300ca0
 
+Entry:
 	and	#1,r1,r1
 	or	#1,<>#-4,r1
 {	mv_s	#1,r4

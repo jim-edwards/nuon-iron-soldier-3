@@ -69,12 +69,15 @@ from the SDK builds and have no source anywhere.
   that moves), and libgcc's `__fetch_long` and `__write_long`, where the
   game's compiler wrote `and #128,r10,r10` and ours `and #128,r10` (which
   llama shortens).
-- **The MPE programs are source of their own** (`src/mpe`): the code the
-  programs copy into an MPE's memory to run there (the game's renderers and
-  the small loader that fetches them, the front end's, the video player's)
-  is assembly at the address it runs at, with its branches and calls to
-  labels, not disassembly at the address it is kept at
-  (nuon-sdk-decomp's `nuon-mpesrc.py` wrote it). NISE's sound engine, the
+- **The MPE programs are decompiled** (`src/mpe`,
+  [docs/mpe.md](docs/mpe.md)): the code the programs copy into the other
+  MPEs to run is hand-written assembly, so unlike the game's C it rebuilds
+  byte for byte from source. Each is assembled at the address it runs at
+  (nuon-sdk-decomp's `nuon-mpesrc.py` wrote the first version), with what
+  it does described and its routines and variables named: the loader the
+  game starts on each drawing MPE, MPE 3's job scheduler, the geometry
+  program, the two polygon renderers, the sprite, line, fill and 2D
+  programs, and the front end's video decoder. NISE's sound engine, the
   program its library runs on an MPE, is linked from nuon-sdk-decomp's
   rebuild of NISE 1.54 like the other library objects.
 - **NISE decompiled**: NUON's sound library has no source, and this game's
@@ -136,10 +139,11 @@ make match NUON_SDK=../nuon-sdk NUON_DECOMP=../nuon-sdk-decomp
 
 - `Makefile`: extracting, rebuilding, checking, matching.
 - `src/asm/<program>/`: the code stretches as assembly.
-- `src/mpe/`: the programs for an MPE, each at its run address: `loader.s`
-  (and `loader-weaponsel.s`), `ismerlin/` and `weaponsel/` (the game's),
-  `front/` (shared by the front-end programs), and one or two in each of
-  the others.
+- `src/mpe/`: the programs for an MPE, each at its run address:
+  `loader.s` and `loader.inc`, `ismerlin/` and `weaponsel/` (the game's),
+  `front/` (the video decoder the front-end programs share), and the 2D
+  program of each of the others; [docs/mpe.md](docs/mpe.md) says what
+  each does.
 - `src/layout/<program>.json`: where each program's code and data pieces are.
 - `src/layout/<program>.objects.json`: where its library objects are
   (`make place`), and `docs/objects/<program>.md` the list.

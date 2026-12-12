@@ -1,8 +1,9 @@
-; sysram +$21c880: 442 bytes, run at $203003c2 (loaded at $8024c880)
+; A part of the video decoder (see c1.s), swapped in where it runs.
 
 	.section code
 	.origin $203003c2
 
+Entry:
 	and	#1,r1,r1
 	or	#1,<>#-2,r1
 	push	v6,rz
@@ -15,26 +16,26 @@ L_03d4:
 }
 	jsr	L_04d8
 	or	#$1e00000f,r0,r0
-	st_s	#5,$20501240
+	st_s	#5,vldbits
 	btst	#22,r8
 {	bra	eq,L_0402,nop
 	lsr	#23,r8,r10
 }
 L_03f8:
 	bra	cf0lo,L_03f8,nop
-	st_s	#9,$20501240
+	st_s	#9,vldbits
 	nop
 L_0402:
 {	bra	cf0lo,L_0402,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
-	st_s	#1,$20501240
+	st_s	#1,vldbits
 	btst	#27,r8
 	bra	eq,L_0420,nop
 L_0414:
 	bra	cf0lo,L_0414,nop
 {	bra	L_0402,nop
-	st_s	#8,$20501240
+	st_s	#8,vldbits
 }
 L_0420:
 	jsr	L_04f6
@@ -57,7 +58,7 @@ L_0446:
 	push	v4,rz
 	jsr	$2030037e,nop
 	pop	v4,rz
-	st_s	#2,$20501200
+	st_s	#2,vldcmd
 	rts	nop
 	push	v2
 	mv_s	#$201001c8,r12
@@ -81,18 +82,18 @@ L_0468:
 }
 L_047c:
 {	bra	cf0lo,L_047c,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	nop
 	lsr	#17,r8,r9
 	cmp	#15,r9
 	jmp	ne,L_0516,nop
-{	st_s	#11,$20501240
+{	st_s	#11,vldbits
 	bra	L_047c,nop
 }
 L_0498:
 {	bra	cf0lo,L_0498,nop
-	ld_s	$20501310,r8
+	ld_s	vlddata,r8
 }
 	nop
 	lsr	#17,r8,r9
@@ -103,7 +104,7 @@ L_0498:
 	msb	r8,r12
 	mv_s	#$20100560,r16
 }
-	st_s	#11,$20501240
+	st_s	#11,vldbits
 {	bra	L_0498,nop
 	add	#33,r14
 }

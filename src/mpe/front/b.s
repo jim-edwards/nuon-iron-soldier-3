@@ -1,8 +1,13 @@
-; sysram +$21a5a0: 1314 bytes, run at $20300000 (loaded at $8024a5a0)
+; The video player's output side, on MPE 1: an interrupt handler for the
+; video DMA (vdmactla to vdmaptrb, which only MPE 1 has) and its other
+; bus DMA, which move picture data for the decoder (c1.s to c6.s).
+;
+; Kept in menu, levelsel, weaponsel, fmv and credits, at sysram +$21a5a0 in menu.
 
 	.section code
 	.origin $20300000
 
+Start:
 	jmp	L_02b0,nop
 L_0004:
 	nop
@@ -50,14 +55,14 @@ L_0052:
 {	mul	#1,r7,>>#24,r7
 	lsr	#6,r4
 }
-{	ld_s	$20501100,r3
+{	ld_s	vdmactla,r3
 	lsr	#6,r5
 }
 {	st_s	r4,xyrange
 	cmp	#3,r7
 }
 {	bra	lt,L_00c2
-	ld_s	$20501110,r0
+	ld_s	vdmactlb,r0
 	btst	#24,r3
 }
 {	bra	ne,L_00e0
@@ -83,11 +88,11 @@ L_0052:
 {	ld_s	$20100388,r0
 	sub	#3,r7
 }
-{	st_s	r2,$20501120
+{	st_s	r2,vdmaptra
 	asl	#24,r7
 }
 {	bra	L_00d6
-	st_s	r3,$20501100
+	st_s	r3,vdmactla
 	mul	#1,r5,>>#-6,r5
 	add	#1,r0
 }
@@ -115,11 +120,11 @@ L_00e0:
 {	ld_s	$20100388,r3
 	sub	#3,r7
 }
-{	st_s	r2,$20501130
+{	st_s	r2,vdmaptrb
 	asl	#24,r7
 }
 {	bra	L_00d6
-	st_s	r0,$20501110
+	st_s	r0,vdmactlb
 	mul	#1,r5,>>#-6,r5
 	add	#1,r3
 }
@@ -197,8 +202,8 @@ L_01aa:
 	st_pz	v2,$20100384
 L_01b2:
 	ld_s	$20100388,r0
-	ld_s	$20501100,r1
-{	ld_s	$20501110,r2
+	ld_s	vdmactla,r1
+{	ld_s	vdmactlb,r2
 	cmp	#1,r0
 }
 {	bra	eq,L_01d8
@@ -322,8 +327,8 @@ L_02b0:
 	copy	r0,r30
 }
 	mv_v	v0,v5
-	st_s	#0,$20501100
-	st_s	#0,$20501110
+	st_s	#0,vdmactla
+	st_s	#0,vdmactlb
 	st_s	#136,intctl
 	st_s	#$ffe033f3,intclr
 	st_s	#$1100,inten1
@@ -332,10 +337,10 @@ L_02b0:
 	st_s	#$10400000,linpixctl
 	st_s	#0,acshift
 	st_s	#64,odmactl
-	st_s	#0,$20501100
-	st_s	#0,$20501110
-	st_s	#0,$20501120
-	st_s	#0,$20501130
+	st_s	#0,vdmactla
+	st_s	#0,vdmactlb
+	st_s	#0,vdmaptra
+	st_s	#0,vdmaptrb
 	mv_s	#0,r7
 	mv_s	#0,r5
 	mv_s	#0,r6
@@ -386,8 +391,8 @@ L_03c2:
 	st_s	#4,intctl
 	nop
 	nop
-	ld_s	$20501100,r0
-	ld_s	$20501110,r1
+	ld_s	vdmactla,r0
+	ld_s	vdmactlb,r1
 	btst	#24,r0
 {	bra	ne,L_03a6
 	btst	#24,r1

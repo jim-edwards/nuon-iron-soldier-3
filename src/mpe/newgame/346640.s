@@ -1,15 +1,24 @@
-; sysram +$346640: 814 bytes, run at $20300000 (loaded at $80376640)
+; A 2D program of newgame, run at $20300000 without the loader (it has its own
+; DMA and comm bus routines): it does operations on the frame buffer and
+; bitmaps, numbered as the game numbers them (see ismerlin/ddff0.s): 0, 21, 100.
+; The commands come as comm bus packets, the last long of which says which
+; operation; it answers each.
+;
+; Kept in newgame at sysram +$346640 ($80376640).
 
 	.section code
 	.origin $20300000
 
+Start:
 	st_s	#$201007e0,sp
 	mv_s	#$20100800,r31
 	st_s	#32,odmactl
 	st_s	#$50c020,$20100640
 	mv_s	#$20100020,r0
 	st_s	r0,$20100650
-L_0024:
+
+; Wait for a command (two packets), do it, and say so.
+MainLoop:
 	jsr	L_00e0,nop
 	st_v	v0,$20100620
 	jsr	L_00e0,nop
@@ -22,27 +31,29 @@ L_0024:
 	nop
 	cmp	#0,r8
 	bra	ne,L_005c,nop
-	jsr	L_00f8,nop
+	jsr	Op0,nop
 	bra	L_0082,nop
 L_005c:
 	cmp	#21,r8
 	bra	ne,L_006a,nop
-	jsr	L_0180,nop
+	jsr	Op21,nop
 	bra	L_0082,nop
 L_006a:
 	cmp	#100,r8
 	bra	ne,L_007a,nop
-	jsr	L_02aa,nop
+	jsr	Op100,nop
 	bra	L_0082,nop
 L_007a:
-	jsr	L_00c0,nop
-	jsr	L_00d0,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 L_0082:
 	sub_sv	v0,v0
 	mv_s	#3,r4
 	jsr	L_00ea,nop
-	bra	L_0024,nop
-L_008e:
+	bra	MainLoop,nop
+
+; DMA r24, r25, r26, as the loader's Dma does.
+Dma:
 	push	v0
 {	mv_s	#$20500610,r0
 	btst	#31,r25
@@ -64,17 +75,17 @@ L_00ae:
 	rts
 	pop	v0
 	nop
-L_00c0:
+WaitMainDma:
 	ld_s	mdmactl,r29
 	nop
 	bits	#4,>>#0,r29
-	bra	ne,L_00c0,nop
+	bra	ne,WaitMainDma,nop
 	rts	nop
-L_00d0:
+WaitOtherDma:
 	ld_s	odmactl,r29
 	nop
 	bits	#4,>>#0,r29
-	bra	ne,L_00d0,nop
+	bra	ne,WaitOtherDma,nop
 	rts	nop
 L_00e0:
 	ld_s	intvec1,r6
@@ -88,7 +99,7 @@ L_00ea:
 	sub	#16,r6
 }
 	jmp	(r6),nop
-L_00f8:
+Op0:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -111,14 +122,14 @@ L_012e:
 	mv_s	#$402000,r24
 	mv_s	r7,r25
 	mv_s	#$20100120,r26
-	jsr	L_008e,nop
+	jsr	Dma,nop
 	add	#256,r7
 	mv_s	r8,r29
 	or	r10,>>#-16,r29
 	st_s	r29,$20100648
 	st_s	#$20100120,$20100650
 	st_s	#$20100640,mdmacptr
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
 	add	r10,r8
 	sub	r10,r9
 	bra	gt,L_0120,nop
@@ -132,7 +143,7 @@ L_012e:
 	rts
 	nop
 	nop
-L_0180:
+Op21:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -144,7 +155,7 @@ L_0180:
 	asl	#16,r5
 	mv_s	r5,r11
 	st_s	#$10400000,linpixctl
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
 	mv_s	r9,r29
 	mul	r10,r29,>>acshift,r29
 	nop
@@ -156,7 +167,7 @@ L_0180:
 	mv_s	#$20100220,r26
 L_01ce:
 	mv_s	#$402000,r24
-	jsr	L_008e,nop
+	jsr	Dma,nop
 	add	#256,r25
 	add	#256,r26
 {	addr	#0,rx
@@ -166,7 +177,7 @@ L_01ce:
 	mv_s	#$8036c510,r25
 	mv_s	#$20100120,r26
 	mv_s	#$402000,r24
-	jsr	L_008e,nop
+	jsr	Dma,nop
 	mv_s	#$20100220,r7
 	and	#3,r4,r29
 	add	r29,r7
@@ -177,7 +188,7 @@ L_020a:
 	st_v	v6,$20100640
 	st_s	#$20100020,$20100650
 	st_s	#$20100640,mdmacptr
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
 	mv_s	#$20100020,r8
 	st_s	r9,rc1
 L_0234:
@@ -210,7 +221,7 @@ L_027a:
 	st_v	v0,$20100640
 	st_s	#$20100020,$20100650
 	st_s	#$20100640,mdmacptr
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
 	add	#1,r3
 {	addr	#0,rx
 	dec	rc0
@@ -220,7 +231,7 @@ L_027a:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_02aa:
+Op100:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -238,7 +249,7 @@ L_02ba:
 	or	#$10000,r7,r7
 	st_v	v1,$20100640
 	st_s	#$20100640,mdmacptr
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
 	mv_s	#$50c020,r4
 	mv_s	r0,r5
 	mv_s	r1,r6
@@ -247,7 +258,7 @@ L_02ba:
 	or	#$10000,r7,r7
 	st_v	v1,$20100640
 	st_s	#$20100640,mdmacptr
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
 	add	#64,r1
 {	addr	#0,rx
 	dec	rc0

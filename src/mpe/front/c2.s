@@ -1,8 +1,9 @@
-; sysram +$21c060: 86 bytes, run at $2030037c (loaded at $8024c060)
+; A part of the video decoder (see c1.s), swapped in where it runs.
 
 	.section code
 	.origin $2030037c
 
+Entry:
 	st_s	#$fa0,rc0
 L_0384:
 {	bra	c0ne,L_0384,nop

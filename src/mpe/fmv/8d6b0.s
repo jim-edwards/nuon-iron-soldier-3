@@ -1,15 +1,24 @@
-; sysram +$8d6b0: 594 bytes, run at $20300000 (loaded at $800bd6b0)
+; A 2D program of fmv, run at $20300000 without the loader (it has its own
+; DMA and comm bus routines): it does operations on the frame buffer and
+; bitmaps, numbered as the game numbers them (see ismerlin/ddff0.s): 0, 1.
+; The commands come as comm bus packets, the last long of which says which
+; operation; it answers each.
+;
+; Kept in fmv at sysram +$8d6b0 ($800bd6b0).
 
 	.section code
 	.origin $20300000
 
+Start:
 	st_s	#$201007e0,sp
 	mv_s	#$20100800,r31
 	st_s	#32,odmactl
 	st_s	#$58c020,$20100640
 	mv_s	#$20100020,r0
 	st_s	r0,$20100650
-L_0024:
+
+; Wait for a command (two packets), do it, and say so.
+MainLoop:
 	jsr	L_00d0,nop
 	st_v	v0,$20100620
 	jsr	L_00d0,nop
@@ -22,22 +31,24 @@ L_0024:
 	nop
 	cmp	#0,r8
 	bra	ne,L_005c,nop
-	jsr	L_00e8,nop
+	jsr	Op0,nop
 	bra	L_0072,nop
 L_005c:
 	cmp	#1,r8
 	bra	ne,L_006a,nop
-	jsr	L_0170,nop
+	jsr	Op1,nop
 	bra	L_0072,nop
 L_006a:
-	jsr	L_00b0,nop
-	jsr	L_00c0,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 L_0072:
 	sub_sv	v0,v0
 	mv_s	#3,r4
 	jsr	L_00da,nop
-	bra	L_0024,nop
-L_007e:
+	bra	MainLoop,nop
+
+; DMA r24, r25, r26, as the loader's Dma does.
+Dma:
 	push	v0
 {	mv_s	#$20500610,r0
 	btst	#31,r25
@@ -59,17 +70,17 @@ L_009e:
 	rts
 	pop	v0
 	nop
-L_00b0:
+WaitMainDma:
 	ld_s	mdmactl,r29
 	nop
 	bits	#4,>>#0,r29
-	bra	ne,L_00b0,nop
+	bra	ne,WaitMainDma,nop
 	rts	nop
-L_00c0:
+WaitOtherDma:
 	ld_s	odmactl,r29
 	nop
 	bits	#4,>>#0,r29
-	bra	ne,L_00c0,nop
+	bra	ne,WaitOtherDma,nop
 	rts	nop
 L_00d0:
 	ld_s	intvec1,r6
@@ -83,7 +94,7 @@ L_00da:
 	sub	#16,r6
 }
 	jmp	(r6),nop
-L_00e8:
+Op0:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -106,14 +117,14 @@ L_011e:
 	mv_s	#$402000,r24
 	mv_s	r7,r25
 	mv_s	#$20100120,r26
-	jsr	L_007e,nop
+	jsr	Dma,nop
 	add	#256,r7
 	mv_s	r8,r29
 	or	r10,>>#-16,r29
 	st_s	r29,$20100648
 	st_s	#$20100120,$20100650
 	st_s	#$20100640,mdmacptr
-	jsr	L_00b0,nop
+	jsr	WaitMainDma,nop
 	add	r10,r8
 	sub	r10,r9
 	bra	gt,L_0110,nop
@@ -127,7 +138,7 @@ L_011e:
 	rts
 	nop
 	nop
-L_0170:
+Op1:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -153,7 +164,7 @@ L_01ba:
 	mv_s	#$402000,r24
 	mv_s	r7,r25
 	mv_s	#$20100120,r26
-	jsr	L_007e,nop
+	jsr	Dma,nop
 	add	#256,r7
 	st_s	r10,rc0
 	mv_s	#$20100120,r29
@@ -188,7 +199,7 @@ L_01de:
 	st_s	r29,$20100648
 	st_s	#$20100220,$20100650
 	st_s	#$20100640,mdmacptr
-	jsr	L_00b0,nop
+	jsr	WaitMainDma,nop
 	add	r10,r8
 	sub	r10,r9
 	bra	gt,L_01ac,nop

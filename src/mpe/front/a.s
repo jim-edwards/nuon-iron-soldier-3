@@ -1,8 +1,13 @@
-; sysram +$21a500: 156 bytes, run at $20300000 (loaded at $8024a500)
+; A probe for MPE 1, kept with the video player (b.s, c1.s to c6.s): it
+; waits for the packet $deadbabe, $affeaffe and answers $11111111 (comminfo
+; 222), then halts.
+;
+; Kept in menu, levelsel, weaponsel, fmv and credits, at sysram +$21a500 in menu.
 
 	.section code
 	.origin $20300000
 
+Start:
 	st_s	#$20100be0,sp
 	mv_s	#$20100c00,r31
 	st_s	#32,odmactl
