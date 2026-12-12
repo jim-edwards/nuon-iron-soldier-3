@@ -893,14 +893,14 @@
    {
     "kind": "data",
     "offset": 920276,
-    "size": 44,
+    "size": 2668,
     "file": "sysram-0e0ad4.bin"
    },
    {
     "kind": "code",
-    "offset": 920320,
-    "size": 4044,
-    "file": "ismerlin/e0b00.s"
+    "offset": 922944,
+    "size": 1420,
+    "file": "ismerlin/e1540.s"
    },
    {
     "kind": "data",

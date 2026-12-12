@@ -1,73 +1,102 @@
-; sysram +$da810: 3502 bytes, run at $20300180 (loaded at $8010a810)
+; Renderer B: the second build of the polygon renderer (d8fb0.s says what
+; it does), which draws the buffers the geometry program submits with
+; SUBMIT_B. It differs from renderer A only in where its variables are and
+; in the message it says it is ready with, READY_B. MPE 3
+; answers each with DRAW: r1 a buffer of polygons, r2 how many.
+;
+; For each polygon (144 bytes) it fetches the texture's palette, fogs it by
+; the polygon's distance (LoadTexture), finds the top corner (FindTop) and
+; walks the left and right edges down the screen (Rasterise), drawing each
+; line with the span routine the polygon's shading mode picks (Spans), with
+; perspective-correct or straight texture steps, and DMAs each finished
+; line to the frame buffer.
+;
+; Kept in ismerlin at sysram +$da810 ($8010a810).
+
+	.include "../loader.inc"
+
+MSG_READY_B	= $abcd0009	; to MPE 3: renderer B is ready
+Stack		= $201007e0
+Buffer		= $20100258	; DRAW: the buffer of polygons
+Count		= $2010025c	; how many
+Index		= $201002a0
+Poly		= $201004c0	; the polygon being drawn (144 bytes)
+Palette		= $20100000	; its texture's palette, fogged
+FogColour	= $20100248
+RecipTable	= $20100294	; Recip's table
+LineDma		= $20100260	; the line DMA command
 
 	.section code
 	.origin $20300180
 
-	st_s	#$201007e0,sp
+Start:
+	st_s	#Stack,sp
 	mv_s	#$20100800,r31
 	st_s	#$10400000,linpixctl
 	st_s	#$20100800,uvbase
 	st_s	#$20100800,xybase
-	st_s	#$20100000,clutbase
+	st_s	#Palette,clutbase
 	st_s	#$f000f,xyrange
 	st_s	#$f000f,uvrange
 	mv_s	#$101cc010,r8
 	st_s	r8,uvctl
 	st_s	r8,xyctl
-	st_s	#$20c062,$20100260
+	st_s	#$20c062,LineDma
 {	asl	#16,r1,r24
-	jsr	$20300104
+	jsr	Dma
 }
 	or	#$2000,r24,r24
 {	mv_s	#$20100240,r26
 	copy	r0,r25
 }
 {	mv_s	#$402000,r24
-	jsr	$20300104
+	jsr	Dma
 }
 	mv_s	#$800c367c,r25
 	mv_s	#$20100394,r26
-L_0202:
+
+; Tell MPE 3 this renderer is ready, and do what it says.
+MainLoop:
 	nop
 {	mv_s	#3,r4
 	sub_sv	v0,v0
 }
 	mv_s	#16,r1
-{	jsr	$203000e6,nop
-	mv_s	#$abcd0009,r0
+{	jsr	SendPacket,nop
+	mv_s	#MSG_READY_B,r0
 }
-	jsr	$203000dc,nop
-	cmp	#$abcd0012,r0
-	bra	eq,L_02d4,nop
-	cmp	#$abcd0013,r0
-	bra	eq,L_0236,nop
+	jsr	RecvPacket,nop
+	cmp	#MSG_QUIT,r0
+	bra	eq,Quit,nop
+	cmp	#MSG_DRAW,r0
+	bra	eq,Draw,nop
 	mv_s	#$deadaffe,r31
 	breakpoint
-L_0236:
-	st_s	r1,$20100258
-	st_s	r2,$2010025c
+Draw:
+	st_s	r1,Buffer
+	st_s	r2,Count
 	st_s	#$20100040,$201002b8
 	ld_s	$20100240,r0
 	nop
 	st_s	r0,$20100264
-	st_s	#0,$201002a0
-L_0258:
-	ld_s	$201002a0,r0
-	ld_s	$2010025c,r1
-{	ld_s	$20100258,r2
+	st_s	#0,Index
+PolyLoop:
+	ld_s	Index,r0
+	ld_s	Count,r1
+{	ld_s	Buffer,r2
 	add	#1,r0
 }
-{	st_s	r0,$201002a0
+{	st_s	r0,Index
 	cmp	r1,r0
 }
-	bra	gt,L_02c8,nop
-	jsr	$20300104
+	bra	gt,DrawDone,nop
+	jsr	Dma
 {	mv_s	#$242000,r24
 	copy	r2,r25
 }
-	mv_s	#$201004c0,r26
-	ld_b	$201004c0,r0
-	ld_s	$20100258,r2
+	mv_s	#Poly,r26
+	ld_b	Poly,r0
+	ld_s	Buffer,r2
 	nop
 {	mv_s	#16,r3
 	lsr	#24,r0
@@ -82,26 +111,29 @@ L_0258:
 {	st_s	r0,$201002a4
 	add	#144,r2
 }
-	st_s	r2,$20100258
+	st_s	r2,Buffer
 	ld_s	$201004cc,r0
 	nop
 	add	#$640000,r0
-{	jsr	L_02ec,nop
+{	jsr	DrawPolygon,nop
 	st_s	r0,$201004cc
 }
-	bra	L_0258,nop
-L_02c8:
-	jsr	$20300136,nop
-	jsr	$20300146,nop
-	bra	L_0202,nop
-L_02d4:
-	jsr	$20300136,nop
-	jsr	$20300146,nop
+	bra	PolyLoop,nop
+DrawDone:
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
+	bra	MainLoop,nop
+Quit:
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 	mv_s	#3,r4
-	mv_s	#$abcd0002,r0
-	jsr	$203000e6,nop
-	jmp	$20300038,nop
-L_02ec:
+	mv_s	#MSG_DONE,r0
+	jsr	SendPacket,nop
+	jmp	LoaderExit,nop
+
+; Draw the polygon in Poly: its texture, its span routines (straight or
+; perspective texture steps, and the shading mode's), then the edges.
+DrawPolygon:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -117,15 +149,15 @@ L_02ec:
 {	mvr	r1,ru
 	st_s	r1,rv
 }
-	jsr	L_0e06,nop
+	jsr	LoadTexture,nop
 	ld_b	$201004c2,r0
 	nop
 	ftst	#$40000000,r0
 	bra	eq,L_033a
-	mv_s	#L_06a6,r2
+	mv_s	#StepPerspective,r2
 	st_s	#1,$201002d8
 	st_s	#0,$201002d8
-	mv_s	#L_084c,r2
+	mv_s	#StepStraight,r2
 L_033a:
 	nop
 {	st_s	r2,$201002c4
@@ -134,13 +166,13 @@ L_033a:
 	st_s	r1,$201002d4
 	ld_b	$201004c1,r0
 	nop
-{	mv_s	#L_036c,r1
+{	mv_s	#Spans,r1
 	lsr	#22,r0
 }
 	add	r1,r0
 	ld_s	(r0),r0
 	nop
-{	jsr	L_03b0,nop
+{	jsr	Rasterise,nop
 	st_s	r0,$201002c8
 }
 	ld_s	(r31),r30
@@ -148,16 +180,16 @@ L_033a:
 	st_s	r30,rz
 	rts	nop
 	add	r0,r0
-L_036c:
-	add	r0,r0
-	add	r0,r0
-	cmp	#1,r16
-	copy	r15,r14
-	cmp	#1,r16
-	copy	r17,r18
-	cmp	#1,r16
-	copy	r19,r26
-L_037c:
+
+; The shading modes' span routines (mode 0 draws nothing).
+Spans:
+	.dc.l	0
+	.dc.l	Span1
+	.dc.l	Span2
+	.dc.l	Span3
+
+; The top corner (smallest y): r2.
+FindTop:
 	mv_s	#$201004d2,r0
 	ld_s	$20100298,r4
 	ld_w	(r0),r1
@@ -187,12 +219,15 @@ L_03a4:
 	ld_w	(r0),r1
 	nop
 	rts	nop
-L_03b0:
+
+; Walk the polygon's left and right edges down from the top corner, a line
+; at a time, drawing the span between them.
+Rasterise:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
-	jsr	L_0dda,nop
-	jsr	L_037c,nop
+	jsr	MarkBuffer,nop
+	jsr	FindTop,nop
 {	mv_s	#1,r28
 	sub	#2,r2
 }
@@ -209,7 +244,7 @@ L_03b0:
 	bra	L_065e
 }
 	push	v6
-	st_s	r29,$20100294
+	st_s	r29,RecipTable
 L_03e8:
 	nop
 	st_s	r28,$201002bc
@@ -234,7 +269,7 @@ L_03e8:
 	subm	r7,r2,r3
 }
 {	as	>>r3,r0,r3
-	mv_s	#$20100294,r1
+	mv_s	#RecipTable,r1
 }
 {	subm	r7,r6,r7
 	add	r1,r3
@@ -290,7 +325,7 @@ L_04c0:
 	msb	r0,r2
 	sub	#9,r2,r3
 	as	>>r3,r0,r3
-	add	#$20100294,r3
+	add	#RecipTable,r3
 	ld_w	(r3),r3
 	nop
 {	push	v1
@@ -393,7 +428,7 @@ L_05a4:
 	cmp	#0,r0
 	jmp	ne,(r0),nop
 L_05dc:
-	st_s	#$20100260,mdmacptr
+	st_s	#LineDma,mdmacptr
 	ld_s	$201002c0,r0
 	nop
 {	pop	v6
@@ -445,18 +480,18 @@ L_05f8:
 	add	#1,r28
 }
 L_065e:
-	ld_s	$20100294,r29
+	ld_s	RecipTable,r29
 	pop	v6
 	cmp	#0,r29
 {	bra	lt,L_069a,nop
 	cmp	r25,r28
 }
-	jsr	ge,L_0b3c,nop
+	jsr	ge,NextRight,nop
 	cmp	#0,r29
 {	bra	lt,L_069a,nop
 	cmp	r24,r28
 }
-	jsr	ge,L_0b0c,nop
+	jsr	ge,NextLeft,nop
 {	subm	r28,r24,r30
 	cmp	r25,r24
 }
@@ -466,16 +501,18 @@ L_068a:
 	st_s	r30,rc1
 	cmp	#0,r29
 	bra	ge,L_03e8
-	st_s	r29,$20100294
+	st_s	r29,RecipTable
 	push	v6
 	pop	v6
 L_069a:
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_06a6:
+
+; Texture steps along the span, divided by depth.
+StepPerspective:
 	nop
 	mv_s	r30,r2
 {	mul	r24,r2,>>#0,r2
@@ -492,7 +529,7 @@ L_06a6:
 	addm	r0,r6,r6
 }
 	as	>>r3,r0,r3
-	add	#$20100294,r3
+	add	#RecipTable,r3
 	ld_w	(r3),r3
 	nop
 {	mul	r3,r0,>>r2,r0
@@ -524,7 +561,7 @@ L_06a6:
 {	mv_s	#0,r1
 	sub	r1,r5,r27
 }
-{	jsr	L_0efc,nop
+{	jsr	Recip,nop
 	st_s	r5,$2010038c
 }
 	nop
@@ -656,7 +693,9 @@ L_0794:
 }
 	pop	v1
 	addm	r30,r28,r28
-L_084c:
+
+; Texture steps along the span, straight.
+StepStraight:
 	nop
 {	st_s	r31,$20100390
 	copy	r26,r0
@@ -789,27 +828,29 @@ L_08c4:
 	copy	r31,r26
 }
 	addm	r30,r28,r28
-L_097a:
+
+; Wait for the last line's DMA, then DMA this one to the frame buffer.
+SendLine:
 	ld_s	mdmactl,r0
 	nop
 	bits	#4,>>#0,r0
-	bra	ne,L_097a,nop
-	ld_v	$20100260,v1
+	bra	ne,SendLine,nop
+	ld_v	LineDma,v1
 	ld_s	$20100270,r1
 	nop
 	mv_s	#$20e060,r0
-	st_s	r0,$20100260
+	st_s	r0,LineDma
 	ld_s	$201002b8,r0
 	nop
 	add	#8,r0
 	st_s	r0,$20100270
-	st_s	#$20100260,mdmacptr
+	st_s	#LineDma,mdmacptr
 L_09b0:
 	ld_s	mdmactl,r0
 	nop
 	bits	#4,>>#0,r0
 	bra	ne,L_09b0,nop
-	st_v	v1,$20100260
+	st_v	v1,LineDma
 	st_s	r1,$20100270
 	ld_s	$201002d4,r0
 	lsr	#16,r6,r1
@@ -826,10 +867,11 @@ L_09d8:
 {	rts	nop
 	eor	#256,r8
 }
+Span1:
 	push	v1
 	push	v2
 	push	v3
-	jsr	L_097a,nop
+	jsr	SendLine,nop
 	mv_s	#$20000000,r10
 L_09fe:
 	ld_p	(r8),v0
@@ -854,11 +896,12 @@ L_09fe:
 {	bra	L_05dc,nop
 	pop	v1
 }
+Span2:
 	push	v1
 	push	v2
 	push	v3
 	push	v4
-	jsr	L_097a,nop
+	jsr	SendLine,nop
 	mv_s	#$20000000,r10
 L_0a44:
 {	ld_pz	(r8),v4
@@ -883,9 +926,10 @@ L_0a66:
 {	bra	L_05dc,nop
 	pop	v1
 }
+Span3:
 	push	v1
 	push	v2
-	ld_v	$20100260,v1
+	ld_v	LineDma,v1
 	ld_s	$201002d4,r0
 	lsr	#16,r6,r1
 	cmp	#0,r0
@@ -950,12 +994,14 @@ L_0adc:
 	st_s	r0,(r8)
 L_0b0a:
 	rts	nop
-L_0b0c:
+
+; The next left edge (corners backwards).
+NextLeft:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 {	mv_s	#-16,r18
-	jsr	L_0b6e
+	jsr	EdgeSetup
 }
 {	mv_s	#$201002e0,r19
 	copy	r26,r17
@@ -972,12 +1018,14 @@ L_0b0c:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0b3c:
+
+; The next right edge (corners forwards).
+NextRight:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 {	mv_s	#16,r18
-	jsr	L_0b6e
+	jsr	EdgeSetup
 }
 	mv_s	#$20100320,r19
 {	ld_s	$201002ac,r16
@@ -994,7 +1042,9 @@ L_0b3c:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0b6e:
+
+; Steps down an edge from r19: x, z, u, v and colour per line.
+EdgeSetup:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -1063,7 +1113,7 @@ L_0b92:
 	mv_s	r12,r20
 	mul	r13,r20,>>#32,r20
 	mv_s	r13,r21
-{	jsr	L_0efc
+{	jsr	Recip
 	subm	r12,r13,r13
 }
 {	subm	r5,r9,r0
@@ -1239,7 +1289,9 @@ L_0dd2:
 }
 	pop	v0
 	nop
-L_0dda:
+
+; Fill the span buffer with $affeaffe (for debugging).
+MarkBuffer:
 	mv_s	#$affeaffe,r0
 {	mv_s	r0,r1
 	copy	r0,r2
@@ -1260,13 +1312,16 @@ L_0dda:
 {	st_v	v0,(r4)
 	add	#16,r4
 }
-L_0e06:
+
+; Fetch the polygon's texture header and palette, and fog the palette
+; toward FogColour by the polygon's depth.
+LoadTexture:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 	ld_s	$201004c8,r0
 	ld_s	$201004c4,r25
-{	jsr	$20300104
+{	jsr	Dma
 	asl	#5,r0
 }
 {	mv_s	#$82000,r24
@@ -1275,11 +1330,11 @@ L_0e06:
 	mv_s	#$201004a0,r26
 	ld_s	$201004c4,r25
 	ld_s	$201004a0,r0
-	jsr	$20300104
+	jsr	Dma
 {	mv_s	#$102000,r24
 	add	r0,r25
 }
-	mv_s	#$20100000,r26
+	mv_s	#Palette,r26
 	ld_s	$201004bc,r1
 	nop
 	lsr	#3,r1
@@ -1316,14 +1371,14 @@ L_0ea0:
 	nop
 	mul	r6,r2,>>#8,r2
 	nop
-{	ld_p	$20100248,v3
+{	ld_p	FogColour,v3
 	asl	#14,r2
 }
 	sub	r2,#$40000000,r1
 {	mv_s	#4,r3
 	mul_p	r2,v3,>>#30,v3
 }
-	mv_s	#$20100000,r0
+	mv_s	#Palette,r0
 L_0ec2:
 {	ld_pz	(r0),v1
 	add	#4,r0
@@ -1352,13 +1407,15 @@ L_0ec2:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0efc:
+
+; 1/r0 (r1 fraction bits), as the SDK's reciprocal.
+Recip:
 	msb	r0,r2
 {	sub	#9,r2,r3
 	subm	r1,r2,r1
 }
 	as	>>r3,r0,r3
-	add	#$20100294,r3
+	add	#RecipTable,r3
 	ld_w	(r3),r3
 	add	#29,r1
 	mul	r3,r0,>>r2,r0

@@ -1,55 +1,118 @@
-; sysram +$d6470: 3524 bytes, run at $20300180 (loaded at $80106470)
+; The geometry program: it turns the game's objects into screen polygons
+; for the two polygon renderers (d8fb0.s, da810.s).
+;
+; For each DRAW the game gives a list of commands (r1), fetched four at a
+; time; each is an object to draw (its vertices, its faces, how many, its
+; matrix and its position relative to the eye), a list of 2D operations
+; ($12345678, below) or the end ($88888888). For an object it transforms
+; the vertices with the object's 3x4 matrix (Transform), finds each face's
+; clip codes against the view's planes, drops faces turned away from the
+; eye, clips what crosses the planes (Clip), projects the corners (Project)
+; and writes each polygon, 144 bytes, into a buffer in main memory
+; (EmitPolygon).
+;
+; It asks MPE 3 for the buffers (ALLOC, $1b00 bytes: three buffers of 16
+; polygons), two sets of three: one for faces with flags in bits 16-23 of
+; their first word, one for the others. Whenever a set is full it hands its
+; three buffers to MPE 3 (SUBMIT_A, SUBMIT_B), which queues them for the
+; renderers, and asks for new ones.
+;
+; Kept in ismerlin at sysram +$d6470 ($80106470).
+
+	.include "../loader.inc"
+
+Stack		= $20100fd0
+DmaCommand	= $20100ff0
+MSG_ALLOC	= $abcd0000	; to MPE 3: r1 bytes of main memory, please
+MSG_SUBMIT_A	= $abcd0001	; to MPE 3: a buffer of polygons (r1), r2 of them
+MSG_SUBMIT_B	= $abcd0008	; the same, for the other renderer
+LIST_2D		= $12345678	; a command: 2D operations
+LIST_END	= $88888888	; a command: the end of the list
+ObjVertices	= $20100064	; the object being drawn: its vertices
+ObjFaces	= $20100044	; its faces (96 bytes each)
+ObjFaceCount	= $20100048
+ObjFlags	= $20100060	; bit 0: give every face the colours $fc00fc00
+ObjEye		= $20100050	; the eye, in the object's space
+ObjMaterial	= $201000d0
+ObjFlags2	= $201000d8
+Detail		= $20100068	; the face's level of detail
+Matrix		= $20100240	; the object's matrix: 3 rows of 4 longs
+ViewPlanes	= $20100100	; the view's 4 planes, for clip codes
+ClipPlanes	= $201000f0	; the planes Clip clips against (5)
+Vertices	= $20100880	; the object's vertices, transformed
+Face		= $201006a0	; the face being drawn
+NextFace	= $20100700	; the next, fetching meanwhile
+FaceIndex	= $201000c8
+Corners		= $201000e0	; how many corners the polygon has
+PolyA		= $20100270	; the polygon's corners, and a second copy
+PolyB		= $20100450	; for Clip to clip into
+Polygon		= $20100770	; the polygon as EmitPolygon writes it
+PolyHead	= $20100760
+Commands	= $20100630	; four commands at a time
+CommandIndex	= $20100690
+Scene		= $20100040	; the settings DRAW last had (r3)
+BuffersA	= $2010006c	; the three buffers of each set
+BuffersB	= $20100098
+OutOfMemory	= $201000c4	; MPE 3 had no memory: draw nothing
+RecipTable	= $20100140	; Recip's table
 
 	.section code
 	.origin $20300180
 
-	st_s	#$20100fd0,sp
-	mv_s	#$20100ff0,r31
+Start:
+	st_s	#Stack,sp
+	mv_s	#DmaCommand,r31
 	cmp	#0,r1
-	bra	eq,L_01ac,nop
+	bra	eq,Ready,nop
 	asl	#16,r1,r24
 	or	#$2000,r24,r24
 	mv_s	r0,r25
 	mv_s	#$20100000,r26
-	jsr	$20300104,nop
-L_01ac:
-	st_s	#0,$20100040
-	jsr	L_0232,nop
-L_01b8:
-	mv_s	#$affe0022,r30
+	jsr	Dma,nop
+Ready:
+	st_s	#0,Scene
+	jsr	Init,nop
+
+; Tell the game it can draw, and do what it says.
+MainLoop:
+	mv_s	#$affe0022,r30	; progress marks in r30, for debugging
 	mv_s	#3,r4
 	sub_sv	v0,v0
-	mv_s	#$abcd0003,r0
+	mv_s	#MSG_READY,r0
 	mv_s	#1,r1
-	jsr	$203000e6,nop
+	jsr	SendPacket,nop
 	mv_s	#$affe0033,r30
-	jsr	$203000dc,nop
+	jsr	RecvPacket,nop
 	mv_s	#$affe0044,r30
-	cmp	#$abcd0012,r0
-	bra	eq,L_0216,nop
-	cmp	#$abcd0013,r0
-	bra	eq,L_01fc,nop
+	cmp	#MSG_QUIT,r0
+	bra	eq,Quit,nop
+	cmp	#MSG_DRAW,r0
+	bra	eq,Draw,nop
 	nop
 	mv_s	#$deadaffe,r31
 	breakpoint
-L_01fc:
+Draw:
 	push	v0
-	ld_s	$20100040,r4
-	st_s	r3,$20100040
-	cmp	r3,r4
-	jsr	ne,L_02de,nop
+	ld_s	Scene,r4
+	st_s	r3,Scene
+	cmp	r3,r4		; new settings?
+	jsr	ne,NewScene,nop
 	pop	v0
-	jsr	L_02fe,nop
-	bra	L_01b8,nop
-L_0216:
-	jsr	L_0646,nop
-	jsr	$20300136,nop
-	jsr	$20300146,nop
+	jsr	DrawList,nop
+	bra	MainLoop,nop
+
+; Hand over what is left, then return to the loader.
+Quit:
+	jsr	Flush,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 	mv_s	#3,r4
-	mv_s	#$abcd0002,r0
-	jsr	$203000e6,nop
-	jmp	$20300038,nop
-L_0232:
+	mv_s	#MSG_DONE,r0
+	jsr	SendPacket,nop
+	jmp	LoaderExit,nop
+
+; Clear the buffer counts and fetch the reciprocal table.
+Init:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -69,48 +132,52 @@ L_0232:
 	st_s	#0,$201000a8
 	st_s	#0,$201000ac
 	st_s	#0,$201000c0
-	st_s	#0,$201000c4
+	st_s	#0,OutOfMemory
 {	mv_s	#$402000,r24
-	jsr	$20300104
+	jsr	Dma
 }
 	mv_s	#$800c367c,r25
-	mv_s	#$20100140,r26
+	mv_s	#RecipTable,r26
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_02de:
+
+; Fetch the settings (20 longs): the planes to clip against.
+NewScene:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 	mv_s	#$142000,r24
 	mv_s	r3,r25
-	mv_s	#$201000f0,r26
-	jsr	$20300104,nop
+	mv_s	#ClipPlanes,r26
+	jsr	Dma,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_02fe:
+
+; Draw the commands at r1, four at a time.
+DrawList:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
-	st_s	#0,$20100690
+	st_s	#0,CommandIndex
 	mv_s	#$182000,r24
 	mv_s	r1,r25
-	mv_s	#$20100630,r26
-	jsr	$20300104,nop
-L_031e:
-	jsr	$20300136,nop
-	jsr	$20300146,nop
-	ld_s	$20100690,r4
+	mv_s	#Commands,r26
+	jsr	Dma,nop
+CommandLoop:
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
+	ld_s	CommandIndex,r4
 	nop
 	add	#1,r4,r6
 	cmp	#4,r6
-{	bra	eq,L_063e
-	st_s	r6,$20100690
+{	bra	eq,ListDone
+	st_s	r6,CommandIndex
 }
-{	mv_s	#$20100630,r5
+{	mv_s	#Commands,r5
 	asl	#5,r4
 }
 	add	r5,r4
@@ -118,35 +185,35 @@ L_031e:
 	add	#16,r4
 }
 	ld_v	(r4),v2
-	cmp	#$12345678,r0
-	bra	eq,L_04e8,nop
-	cmp	#$88888888,r0
-	bra	eq,L_063e,nop
+	cmp	#LIST_2D,r0
+	bra	eq,Ops2D,nop
+	cmp	#LIST_END,r0
+	bra	eq,ListDone,nop
 {	pad
-	st_s	r0,$20100064
+	st_s	r0,ObjVertices
 }
-{	st_s	r1,$20100044
+{	st_s	r1,ObjFaces
 	and	#$ffff,r2,r4
 }
-{	st_s	r4,$20100048
+{	st_s	r4,ObjFaceCount
 	bits	#7,>>#16,r2
 }
-	st_s	r2,$201000d0
+	st_s	r2,ObjMaterial
 	and	#1,r11,r2
 	and	#$ffff0000,r11,r11
-{	st_s	r11,$201000d8
+{	st_s	r11,ObjFlags2
 	sub	r11,r11
 }
-	st_s	r2,$20100060
-	st_v	v2,$20100050
+	st_s	r2,ObjFlags
+	st_v	v2,ObjEye
 	mv_s	#$c2000,r24
 	mv_s	r3,r25
-	mv_s	#$20100270,r26
-	jsr	$20300104,nop
-	ld_v	$20100270,v0
+	mv_s	#PolyA,r26
+	jsr	Dma,nop
+	ld_v	PolyA,v0
 	ld_v	$20100280,v1
 	ld_v	$20100290,v2
-	st_s	r0,$20100240
+	st_s	r0,Matrix
 	st_s	r1,$20100250
 	st_s	r2,$20100260
 	st_s	r3,$20100244
@@ -159,56 +226,56 @@ L_031e:
 	st_s	r10,$2010025c
 	st_s	r11,$2010026c
 	mv_s	#$102000,r24
-	mv_s	#$20100880,r26
-	ld_s	$20100064,r25
-	jsr	$20300104,nop
+	mv_s	#Vertices,r26
+	ld_s	ObjVertices,r25
+	jsr	Dma,nop
 	mv_s	#$182000,r24
-	mv_s	#$20100700,r26
-	ld_s	$20100044,r25
+	mv_s	#NextFace,r26
+	ld_s	ObjFaces,r25
 	nop
 	st_v	v6,$20100860
 	st_s	#$20100860,odmacptr
-	jsr	$20300146,nop
-	st_s	#0,$201000c8
-L_0426:
-	ld_s	$201000c8,r0
-	ld_s	$20100048,r1
+	jsr	WaitOtherDma,nop
+	st_s	#0,FaceIndex
+FaceLoop:
+	ld_s	FaceIndex,r0
+	ld_s	ObjFaceCount,r1
 	add	#1,r0
 	cmp	r1,r0
-{	bra	gt,L_063a,nop
-	st_s	r0,$201000c8
+{	bra	gt,CommandDone,nop
+	st_s	r0,FaceIndex
 }
-	jsr	$20300146,nop
-	ld_v	$20100700,v0
+	jsr	WaitOtherDma,nop
+	ld_v	NextFace,v0
 	ld_v	$20100710,v1
 	ld_v	$20100720,v2
 	ld_v	$20100730,v3
 	ld_v	$20100740,v4
 	ld_v	$20100750,v5
-	st_v	v0,$201006a0
+	st_v	v0,Face
 	st_v	v1,$201006b0
 	st_v	v2,$201006c0
 	st_v	v3,$201006d0
 	st_v	v4,$201006e0
 	st_v	v5,$201006f0
-	ld_s	$20100060,r0
+	ld_s	ObjFlags,r0
 	nop
 	cmp	#0,r0
-	bra	eq,L_0488,nop
+	bra	eq,FaceVisible,nop
 	mv_s	#$fc00fc00,r0
 	st_s	r0,$201006a8
 	st_s	r0,$201006ac
-L_0488:
-	ld_s	$20100044,r25
+FaceVisible:
+	ld_s	ObjFaces,r25
 	nop
 	add	#96,r25
-	st_s	r25,$20100044
+	st_s	r25,ObjFaces
 	mv_s	#$182000,r24
-	mv_s	#$20100700,r26
+	mv_s	#NextFace,r26
 	st_v	v6,$20100860
 	st_s	#$20100860,odmacptr
 	ld_sv	$201006b0,v1
-	ld_v	$20100050,v0
+	ld_v	ObjEye,v0
 	ld_s	$201006b8,r7
 	mul	r4,r0,>>#24,r0
 	mul	r5,r1,>>#24,r1
@@ -217,28 +284,31 @@ L_0488:
 }
 	add	r1,r0
 	add	r2,r0
-{	bra	le,L_04e4
-	ld_s	$201000d0,r0
+{	bra	le,NextFaceLoop
+	ld_s	ObjMaterial,r0
 }
-	ld_b	$201006a0,r1
-{	st_s	r0,$20100068
-	jsr	L_065c
+	ld_b	Face,r1
+{	st_s	r0,Detail
+	jsr	Transform
 }
 	lsr	#24,r1
-	st_s	r1,$201000e0
-L_04e4:
-	bra	L_0426,nop
-L_04e8:
+	st_s	r1,Corners
+NextFaceLoop:
+	bra	FaceLoop,nop
+
+; 2D operations: r2 of them (32 bytes each) at r1: 6 copies a bitmap
+; into the frame buffer, 15 fills lines of it.
+Ops2D:
 	asl	#19,r2,r3
 	or	#$2000,r3,r24
-	jsr	$20300104
+	jsr	Dma
 	mv_s	r1,r25
-	mv_s	#$201006a0,r26
-	jsr	$20300146,nop
-{	mv_s	#$201006a0,r18
+	mv_s	#Face,r26
+	jsr	WaitOtherDma,nop
+{	mv_s	#Face,r18
 	copy	r2,r17
 }
-L_050c:
+OpLoop:
 {	ld_v	(r18),v0
 	add	#16,r18
 }
@@ -246,21 +316,21 @@ L_050c:
 	add	#16,r18
 }
 	cmp	#6,r0
-	bra	eq,L_0592,nop
+	bra	eq,OpCopy,nop
 	cmp	#15,r0
-	bra	eq,L_052e,nop
-L_0524:
+	bra	eq,OpFill,nop
+OpNext:
 	sub	#1,r17
-	bra	ne,L_050c,nop
-	bra	L_063a,nop
-L_052e:
+	bra	ne,OpLoop,nop
+	bra	CommandDone,nop
+OpFill:
 {	mv_s	r5,r1
 	copy	r4,r3
 }
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	st_s	r1,$20100274
 	mv_s	#$420c070,r12
-	st_s	r12,$20100270
+	st_s	r12,PolyA
 	st_s	#$20100284,$20100280
 	mv_s	#-2,r12
 	st_s	r12,$20100284
@@ -273,20 +343,20 @@ L_0560:
 	mv_s	r4,r12
 	asl	#6,r12
 	or	#$400000,r12,r12
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	st_s	r12,$20100278
 	st_s	r6,$2010027c
-	st_s	#$20100270,mdmacptr
+	st_s	#PolyA,mdmacptr
 	sub	#1,r4
 	bra	ge,L_0560,nop
 	add	#1,r5
 	cmp	r3,r5
 	bra	le,L_0554,nop
-	bra	L_0524,nop
-L_0592:
+	bra	OpNext,nop
+OpCopy:
 	copy	r7,r0
-	mv_s	#$20100270,r20
-	mv_s	#$20100450,r21
+	mv_s	#PolyA,r20
+	mv_s	#PolyB,r21
 	mv_s	#$20c06e,r16
 	st_s	r16,$20100860
 	st_s	r0,$20100864
@@ -303,11 +373,11 @@ L_05bc:
 	mv_s	r12,r5
 	add	#$a00,r12
 L_05d6:
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	mv_s	r5,r25
 	add	r7,>>#-2,r25
 	mv_s	r20,r26
-	jsr	$20300104,nop
+	jsr	Dma,nop
 	add	#128,r5
 {	mv_s	r10,r0
 	cmp	#32,r8
@@ -317,7 +387,7 @@ L_05d6:
 	or	r8,>>#-16,r13
 	mv_s	r13,r0
 L_0600:
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	st_s	r0,$20100868
 	st_s	r11,$2010086c
 	st_s	r20,$20100870
@@ -333,25 +403,31 @@ L_0600:
 	add	#640,r5
 	sub	#1,r9
 	bra	ne,L_05bc,nop
-	bra	L_0524,nop
-L_063a:
-	bra	L_031e,nop
-L_063e:
+	bra	OpNext,nop
+CommandDone:
+	bra	CommandLoop,nop
+ListDone:
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0646:
+
+; Hand both sets of buffers to MPE 3.
+Flush:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
-	jsr	L_08be,nop
-	jsr	L_0916,nop
+	jsr	SubmitA,nop
+	jsr	SubmitB,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_065c:
+
+; Transform the face's corners with the matrix, find their clip codes
+; against the view's planes and their level of detail, then clip and emit
+; the face if any of it can be seen.
+Transform:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -359,12 +435,12 @@ L_065c:
 	subm	r28,r28,r28
 }
 	mv_s	#$201006a8,r0
-	ld_s	$201000e0,r3
+	ld_s	Corners,r3
 	st_s	r0,$201000d4
 	mv_s	#$201006c0,r1
-	mv_s	#$20100270,r2
+	mv_s	#PolyA,r2
 	st_s	r3,rc1
-L_0686:
+CornerLoop:
 	st_s	#$10200000,linpixctl
 	ld_s	$201000d4,r4
 	add	#24,r2
@@ -378,7 +454,7 @@ L_0686:
 	subm	r3,r3,r3
 	add	#16,r1
 }
-	ld_v	$20100240,v2
+	ld_v	Matrix,v2
 {	ld_v	$20100250,v3
 	copy	r7,r23
 }
@@ -410,7 +486,7 @@ L_0686:
 	add	r17,r16
 	add	r18,r16
 	asl	#8,r19
-	ld_s	$20100068,r8
+	ld_s	Detail,r8
 	add	r19,r16,r22
 	cmp	#100,r8
 	bra	ne,L_0740,nop
@@ -421,7 +497,7 @@ L_0686:
 	nop
 	asl	#8,r9
 	push	v0
-	jsr	L_0f12
+	jsr	RecipFast
 	asr	#8,r22,r0
 	mv_s	#0,r1
 	mul	r0,r9,>>r1,r9
@@ -435,7 +511,7 @@ L_0686:
 	bra	ge,L_0740,nop
 	mv_s	#2,r8
 L_0740:
-	st_s	r8,$20100068
+	st_s	r8,Detail
 {	st_v	v5,(r2)
 	add	#16,r2
 }
@@ -447,9 +523,9 @@ L_0740:
 	or	#$400,>>r0,r3
 	mv_s	#4,r9
 	st_s	r9,rc0
-	mv_s	#$20100100,r8
+	mv_s	#ViewPlanes,r8
 	mv_s	#64,r9
-L_077c:
+PlaneLoop:
 {	ld_v	(r8),v1
 	add	#16,r8
 }
@@ -463,11 +539,11 @@ L_077c:
 	sub	r5,r0
 	sub	r6,r0
 	asr	#31,r0
-	bra	c0ne,L_077c
+	bra	c0ne,PlaneLoop
 	or	r9,>>r0,r3
 	lsr	#2,r9
 	and	#$ffff0000,r23,r22
-{	ld_s	$20100068,r21
+{	ld_s	Detail,r21
 	lsr	#8,r22
 }
 	and	#$ffff,r23,r23
@@ -482,7 +558,7 @@ L_077c:
 	add	#4,r2
 }
 {	st_s	r23,(r2)
-	bra	c1ne,L_0686
+	bra	c1ne,CornerLoop
 	add	#12,r2
 }
 	and	r3,r27
@@ -491,8 +567,8 @@ L_077c:
 	bra	ne,L_0888,nop
 	ftst	#341,r28
 	bra	eq,L_086c,nop
-	jsr	L_0cbc,nop
-	ld_s	$201000e0,r1
+	jsr	Clip,nop
+	ld_s	Corners,r1
 	nop
 	cmp	#3,r1
 {	bra	lt,L_0888,nop
@@ -502,16 +578,16 @@ L_077c:
 	st_s	r1,$201000cc
 	cmp	#8,r1
 	bra	le,L_081e,nop
-	jsr	L_0b92,nop
+	jsr	EmitFan,nop
 	bra	L_0888,nop
 L_081e:
 	ld_s	$201000cc,r0
 	ld_v	$20100280,v1
-	st_s	r0,$201000e0
-	ld_v	$20100270,v0
+	st_s	r0,Corners
+	ld_v	PolyA,v0
 	ld_v	$20100290,v2
 	ld_v	$201002a0,v3
-	st_v	v0,$20100770
+	st_v	v0,Polygon
 	st_v	v1,$20100780
 	st_v	v2,$20100790
 	st_v	v3,$201007a0
@@ -523,23 +599,26 @@ L_081e:
 	st_v	v1,$201007c0
 	st_v	v2,$201007d0
 	st_v	v3,$201007e0
-	jsr	L_096e,nop
+	jsr	EmitPolygon,nop
 	bra	L_0888
 L_086c:
-	ld_s	$201000e0,r0
+	ld_s	Corners,r0
 	nop
 	st_s	r0,rc1
-	jsr	L_0c00
-	mv_s	#$20100770,r0
-	mv_s	#$20100270,r2
-	jsr	L_096e,nop
+	jsr	Project
+	mv_s	#Polygon,r0
+	mv_s	#PolyA,r2
+	jsr	EmitPolygon,nop
 L_0888:
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0890:
-	ld_s	$201000c4,r4
+
+; Hand MPE 3 the buffer at (r1) holding (r2) polygons, with message r0,
+; and wait for its answer; not when out of memory or the buffer is empty.
+Submit:
+	ld_s	OutOfMemory,r4
 	ld_s	(r2),r2
 {	ld_s	(r1),r1
 	cmp	#0,r4
@@ -552,29 +631,29 @@ L_0890:
 	st_s	r30,(r31)
 	mv_s	#3,r4
 	mv_s	#144,r3
-	jsr	$203000e6,nop
-	jsr	$203000dc,nop
+	jsr	SendPacket,nop
+	jsr	RecvPacket,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	nop
 	rts	nop
-L_08be:
+SubmitA:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 	push	v0
 	push	v1
-	mv_s	#$abcd0001,r0
-	jsr	L_0890
+	mv_s	#MSG_SUBMIT_A,r0
+	jsr	Submit
 	mv_s	#$20100088,r2
 	mv_s	#$20100078,r1
-	mv_s	#$abcd0001,r0
-	jsr	L_0890
+	mv_s	#MSG_SUBMIT_A,r0
+	jsr	Submit
 	mv_s	#$2010008c,r2
 	mv_s	#$2010007c,r1
-	mv_s	#$abcd0001,r0
-	jsr	L_0890
+	mv_s	#MSG_SUBMIT_A,r0
+	jsr	Submit
 	mv_s	#$20100090,r2
 	mv_s	#$20100080,r1
 	pop	v1
@@ -583,22 +662,22 @@ L_08be:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0916:
+SubmitB:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 	push	v0
 	push	v1
-	mv_s	#$abcd0008,r0
-	jsr	L_0890
+	mv_s	#MSG_SUBMIT_B,r0
+	jsr	Submit
 	mv_s	#$201000b4,r2
 	mv_s	#$201000a4,r1
-	mv_s	#$abcd0008,r0
-	jsr	L_0890
+	mv_s	#MSG_SUBMIT_B,r0
+	jsr	Submit
 	mv_s	#$201000b8,r2
 	mv_s	#$201000a8,r1
-	mv_s	#$abcd0008,r0
-	jsr	L_0890
+	mv_s	#MSG_SUBMIT_B,r0
+	jsr	Submit
 	mv_s	#$201000bc,r2
 	mv_s	#$201000ac,r1
 	pop	v1
@@ -607,37 +686,40 @@ L_0916:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_096e:
+
+; Write the polygon into the next buffer of its set, a 144-byte DMA;
+; when the set is full, submit it and ask MPE 3 for another.
+EmitPolygon:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 	push	v1
-	ld_s	$201000c4,r4
-	ld_s	$201000d8,r0
+	ld_s	OutOfMemory,r4
+	ld_s	ObjFlags2,r0
 	cmp	#0,r4
-	bra	ne,L_0b88,nop
-	ld_s	$201006a0,r1
+	bra	ne,EmitDone,nop
+	ld_s	Face,r1
 	st_s	r0,$2010076c
 	and	#$ff0000,r1,r1
-	bra	eq,L_0a26,nop
+	bra	eq,AllocA,nop
 	ld_s	$201000b0,r0
 	nop
 	cmp	#0,r0
-	bra	gt,L_0ab0,nop
-	jsr	L_0916,nop
+	bra	gt,Emit,nop
+	jsr	SubmitB,nop
 	push	v0
 	mv_s	#3,r4
-	mv_s	#$abcd0000,r0
+	mv_s	#MSG_ALLOC,r0
 	mv_s	#$1b00,r1
-	jsr	$203000e6,nop
-	jsr	$203000dc,nop
+	jsr	SendPacket,nop
+	jsr	RecvPacket,nop
 	cmp	#0,r1
 	bra	ne,L_09d4,nop
-	st_s	#1,$201000c4
+	st_s	#1,OutOfMemory
 	pop	v0
-	bra	L_0b88,nop
+	bra	EmitDone,nop
 L_09d4:
-	st_s	r1,$20100098
+	st_s	r1,BuffersB
 	st_s	r1,$201000a4
 	add	#$900,r1
 	st_s	r1,$2010009c
@@ -651,26 +733,26 @@ L_09d4:
 	st_s	#0,$201000bc
 	st_s	#0,$201000c0
 	pop	v0
-	bra	L_0ab0,nop
-L_0a26:
+	bra	Emit,nop
+AllocA:
 	ld_s	$20100084,r0
 	nop
 	cmp	#0,r0
-	bra	gt,L_0ab0,nop
-	jsr	L_08be,nop
+	bra	gt,Emit,nop
+	jsr	SubmitA,nop
 	push	v0
 	mv_s	#3,r4
-	mv_s	#$abcd0000,r0
+	mv_s	#MSG_ALLOC,r0
 	mv_s	#$1b00,r1
-	jsr	$203000e6,nop
-	jsr	$203000dc,nop
+	jsr	SendPacket,nop
+	jsr	RecvPacket,nop
 	cmp	#0,r1
 	bra	ne,L_0a62,nop
-	st_s	#1,$201000c4
+	st_s	#1,OutOfMemory
 	pop	v0
-	bra	L_0b88,nop
+	bra	EmitDone,nop
 L_0a62:
-	st_s	r1,$2010006c
+	st_s	r1,BuffersA
 	st_s	r1,$20100078
 	add	#$900,r1
 	st_s	r1,$20100070
@@ -684,21 +766,21 @@ L_0a62:
 	st_s	#0,$20100090
 	st_s	#0,$20100094
 	pop	v0
-L_0ab0:
+Emit:
 	ld_s	$201006bc,r2
-	ld_s	$201000e0,r0
+	ld_s	Corners,r0
 	nop
-	mv_s	#$20100880,r1
+	mv_s	#Vertices,r1
 	lsr	#12,r2,r3
 	add	r3,>>#-4,r1
-	ld_s	$20100068,r3
+	ld_s	Detail,r3
 	nop
 	add	r3,>>#-2,r1
 	ld_s	(r1),r1
 	and	#$fff,r2,r2
 	st_s	r2,$20100768
 	st_s	r1,$20100764
-	ld_s	$201006a0,r1
+	ld_s	Face,r1
 	asl	#24,r0
 	and	#$ffffff,r1,r1
 	or	r0,r1
@@ -706,17 +788,17 @@ L_0ab0:
 	bra	eq,L_0afe,nop
 	or	#1,<>#-14,r1
 L_0afe:
-	st_s	r1,$20100760
+	st_s	r1,PolyHead
 	and	#$ff0000,r1,r1
 {	bra	eq,L_0b14,nop
 	mv_s	#0,r5
 }
 	mv_s	#44,r5
 L_0b14:
-	jsr	$20300146,nop
+	jsr	WaitOtherDma,nop
 	mv_s	#$240000,r24
-	mv_s	#$20100760,r26
-	mv_s	#$2010006c,r25
+	mv_s	#PolyHead,r26
+	mv_s	#BuffersA,r25
 	mv_s	#$20100094,r6
 	add	r5,r6
 	ld_s	(r6),r0
@@ -724,8 +806,8 @@ L_0b14:
 	add	r0,>>#-2,r25
 	add	r5,r25
 	ld_s	(r25),r25
-	jsr	$20300104,nop
-	mv_s	#$2010006c,r0
+	jsr	Dma,nop
+	mv_s	#BuffersA,r0
 	mv_s	#$20100088,r1
 	ld_s	(r6),r4
 	nop
@@ -751,13 +833,16 @@ L_0b14:
 	mv_s	#0,r4
 L_0b86:
 	st_s	r4,(r6)
-L_0b88:
+EmitDone:
 	pop	v1
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0b92:
+
+; A polygon with more corners than a renderer takes: emit it as a fan of
+; triangles.
+EmitFan:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -766,11 +851,11 @@ L_0b92:
 	nop
 	sub	#2,r1
 	st_s	r1,rc1
-	st_s	#3,$201000e0
+	st_s	#3,Corners
 	mv_s	#$20100280,r0
 L_0bb8:
-	mv_s	#$20100770,r2
-	ld_v	$20100270,v1
+	mv_s	#Polygon,r2
+	ld_v	PolyA,v1
 	nop
 {	st_v	v1,(r2)
 	add	#16,r2
@@ -794,14 +879,17 @@ L_0bb8:
 	bra	c1ne,L_0bec,nop
 L_0bec:
 	push	v0
-	jsr	L_096e,nop
+	jsr	EmitPolygon,nop
 	pop	v0
 	bra	c1ne,L_0bb8,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0c00:
+
+; Project rc1 corners at r2 onto the screen into r0: x and y divided by
+; z, clamped to the screen; z; u and v; the colour.
+Project:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -813,7 +901,7 @@ L_0c16:
 	add	#16,r2
 }
 	push	v0
-	jsr	L_0ec4
+	jsr	Recip
 	copy	r22,r0
 {	mv_s	#0,r1
 	abs	r0
@@ -882,15 +970,18 @@ L_0c6e:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0cbc:
+
+; Clip the polygon in PolyA against the clip planes, one after another
+; (Sutherland-Hodgman), between PolyA and PolyB.
+Clip:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
-	ld_s	$201000e0,r1
+	ld_s	Corners,r1
 	nop
-	mv_s	#$20100270,r0
-	mv_s	#$20100450,r4
-	mv_s	#$201000f0,r7
+	mv_s	#PolyA,r0
+	mv_s	#PolyB,r4
+	mv_s	#ClipPlanes,r7
 	mv_s	#5,r28
 L_0cdc:
 	cmp	#0,r1
@@ -941,7 +1032,7 @@ L_0d56:
 	bra	ne,L_0d70,nop
 	push	v0
 	push	v1
-	jsr	L_0de2,nop
+	jsr	Intersect,nop
 	pop	v1
 	pop	v0
 	nop
@@ -957,33 +1048,36 @@ L_0d70:
 	mv_s	r3,r1
 	ftst	#1,r28
 	bra	ne,L_0da4
-	mv_s	#$20100450,r0
-	mv_s	#$20100270,r4
-	mv_s	#$20100270,r0
-	mv_s	#$20100450,r4
+	mv_s	#PolyB,r0
+	mv_s	#PolyA,r4
+	mv_s	#PolyA,r0
+	mv_s	#PolyB,r4
 L_0da4:
 	add	#16,r7
-	st_s	r3,$201000e0
+	st_s	r3,Corners
 	cmp	#3,r3
 	bra	lt,L_0dda,nop
 	cmp	#8,r3
 	bra	gt,L_0dda,nop
 	sub	#1,r28
 	bra	gt,L_0cdc,nop
-	st_s	r3,$201000e0
+	st_s	r3,Corners
 	st_s	r3,rc1
 {	mv_s	#85,r27
 	subm	r28,r28,r28
 }
-	jsr	L_0c00
-	mv_s	#$20100270,r0
-	mv_s	#$20100450,r2
+	jsr	Project
+	mv_s	#PolyA,r0
+	mv_s	#PolyB,r2
 L_0dda:
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0de2:
+
+; Where the edge r5-r6 crosses the plane v2: the point, its texture
+; coordinates and its colour, interpolated.
+Intersect:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -1037,7 +1131,7 @@ L_0dfe:
 	mv_s	r30,r0
 	abs	r0
 	mv_s	#0,r1
-	jsr	L_0ec4,nop
+	jsr	Recip,nop
 	cmp	#0,r30
 	bra	ge,L_0e64,nop
 	lsr	#1,r0
@@ -1077,7 +1171,10 @@ L_0e64:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0ec4:
+
+; 1/r0 (r1 fraction bits): r0, with r1 its fraction bits; from the
+; table, refined once (as the SDK's reciprocal).
+Recip:
 {	msb	r0,r2
 	push	v1
 }
@@ -1085,7 +1182,7 @@ L_0ec4:
 	subm	r1,r2,r1
 }
 	as	>>r3,r0,r3
-	add	#$20100040,r3,r4
+	add	#Scene,r3,r4
 {	ld_w	(r4),r3
 	copy	r0,r4
 }
@@ -1104,13 +1201,15 @@ L_0ec4:
 	pop	v1
 }
 	nop
-L_0f12:
+
+; The same, unrefined.
+RecipFast:
 	msb	r0,r2
 {	sub	#9,r2,r3
 	subm	r1,r2,r1
 }
 	as	>>r3,r0,r3
-	add	#$20100040,r3
+	add	#Scene,r3
 	ld_w	(r3),r3
 	add	#29,r1
 	mul	r3,r0,>>r2,r0

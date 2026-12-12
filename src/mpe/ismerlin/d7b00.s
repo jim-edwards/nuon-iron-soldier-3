@@ -1,20 +1,44 @@
-; sysram +$d7b00: 2246 bytes, run at $20300180 (loaded at $80107b00)
+; The sprite program: it draws bitmaps into the frame buffer, scaled to the
+; size the game asks for.
+;
+; For each DRAW, r1 points to the sprite's command (12 longs, Sprite): where
+; on the screen and how big (x, y, width, height), the part of the bitmap
+; (u, v, width, height), its pixels and palette, and how to draw it (Mode).
+; It works out the scale from the two sizes (Recip), clips the sprite to
+; the screen's rectangle (Clip*), and draws it with one of four routines:
+; mode 0 Draw0, 1 Draw1, 2 Draw2, others DrawScaled.
+;
+; Kept in ismerlin at sysram +$d7b00 ($80107b00).
+
+	.include "../loader.inc"
+
+Stack		= $20100ee0
+Sprite		= $20100600	; DRAW: x, y, width, height
+SpriteSrc	= $20100610	; u, v, width, height in the bitmap
+Mode		= $20100628
+ClipLeft	= $20100630	; the screen's rectangle
+ClipTop		= $20100634
+ClipRight	= $20100638
+ClipBottom	= $2010063c
+Palette		= $20100000
+RecipTable	= $201009e0	; Recip's table
 
 	.section code
 	.origin $20300180
 
-	st_s	#$20100ee0,sp
+Start:
+	st_s	#Stack,sp
 {	asl	#16,r1,r24
 	mv_s	#$20100f00,r31
 }
 {	mv_s	r0,r25
 	or	#$2000,r24,r24
 }
-{	jsr	$20300104,nop
-	mv_s	#$20100600,r26
+{	jsr	Dma,nop
+	mv_s	#Sprite,r26
 }
 {	mv_s	#$402000,r24
-	jsr	$20300104
+	jsr	Dma
 }
 	mv_s	#$800c367c,r25
 	mv_s	#$20100ae0,r26
@@ -22,84 +46,88 @@
 	st_s	r0,$20100660
 	st_s	#$20100500,xybase
 	st_s	#$20100500,uvbase
-	st_s	#$20100000,clutbase
+	st_s	#Palette,clutbase
 	st_s	#0,acshift
 	ld_s	$2010062c,r0
 	st_s	#$10400000,linpixctl
 	st_s	r0,$20100664
 	mv_s	#0,r0
 	st_s	r0,$20100680
-L_01f8:
+
+; Tell the game it can draw, and do what it says.
+MainLoop:
 {	mv_s	#3,r4
 	sub_sv	v0,v0
 }
 	mv_s	#1,r1
-{	jsr	$203000e6,nop
-	mv_s	#$abcd0003,r0
+{	jsr	SendPacket,nop
+	mv_s	#MSG_READY,r0
 }
-	jsr	$203000dc,nop
-	cmp	#$abcd0012,r0
-	bra	eq,L_0320,nop
-	cmp	#$abcd0013,r0
-	bra	eq,L_022e,nop
+	jsr	RecvPacket,nop
+	cmp	#MSG_QUIT,r0
+	bra	eq,Quit,nop
+	cmp	#MSG_DRAW,r0
+	bra	eq,Draw,nop
 	mv_s	#$12345,r30
 	mv_s	#$deadaffe,r31
 	breakpoint
-L_022e:
+
+; Fetch the command; scale and clip; draw.
+Draw:
 	mv_s	#$c2000,r24
 	mv_s	r1,r25
-	mv_s	#$20100600,r26
-{	jsr	$20300104,nop
+	mv_s	#Sprite,r26
+{	jsr	Dma,nop
 	mv_s	r1,r30
 }
-	ld_v	$20100600,v3
-	ld_v	$20100610,v2
+	ld_v	Sprite,v3
+	ld_v	SpriteSrc,v2
 	cmp	#0,r14
-	bra	le,L_0314
+	bra	le,DrawDone
 	cmp	#0,r15
-	bra	le,L_0314
+	bra	le,DrawDone
 	mv_s	r14,r0
 	mv_s	#0,r1
-	jsr	L_09c8,nop
+	jsr	Recip,nop
 {	mv_s	#0,r1
 	mul	r0,r10,>>r1,r10
 }
-{	jsr	L_09c8,nop
+{	jsr	Recip,nop
 	mv_s	r15,r0
 }
-{	ld_s	$20100630,r0
+{	ld_s	ClipLeft,r0
 	sub	r14,>>#1,r12
 	mul	r0,r11,>>r1,r11
 }
 	sub	r15,>>#1,r13
 	cmp	r0,r12
-	bra	ge,L_028e,nop
+	bra	ge,ClipTopEdge,nop
 	subm	r12,r0,r1
 {	mul	r10,r1,>>#0,r1
 	sub	r1,r14
 }
 	mv_s	r0,r12
 	add	r1,r8
-L_028e:
-	ld_s	$20100634,r0
+ClipTopEdge:
+	ld_s	ClipTop,r0
 	nop
 	cmp	r0,r13
-	bra	ge,L_02a8,nop
+	bra	ge,ClipRightEdge,nop
 	subm	r13,r0,r1
 {	mul	r11,r1,>>#0,r1
 	sub	r1,r15
 }
 	mv_s	r0,r13
 	add	r1,r9
-L_02a8:
-	ld_s	$20100638,r0
+ClipRightEdge:
+	ld_s	ClipRight,r0
 	add	r12,r14,r1
 	cmp	r0,r1
-	bra	le,L_02ba,nop
+	bra	le,ClipBottomEdge,nop
 	sub	r0,r1
 	sub	r1,r14
-L_02ba:
-	ld_s	$2010063c,r0
+ClipBottomEdge:
+	ld_s	ClipBottom,r0
 	add	r13,r15,r1
 	cmp	r0,r1
 	bra	le,L_02cc,nop
@@ -107,42 +135,44 @@ L_02ba:
 	sub	r1,r15
 L_02cc:
 	cmp	#0,r14
-	bra	le,L_0314,nop
+	bra	le,DrawDone,nop
 	cmp	#0,r15
-	bra	le,L_0314,nop
-	st_v	v2,$20100610
-	st_v	v3,$20100600
-	ld_s	$20100628,r0
+	bra	le,DrawDone,nop
+	st_v	v2,SpriteSrc
+	st_v	v3,Sprite
+	ld_s	Mode,r0
 	nop
 	cmp	#0,r0
 	bra	ne,L_02f4,nop
-	jsr	L_06a6,nop
-	bra	L_0314,nop
+	jsr	Draw0,nop
+	bra	DrawDone,nop
 L_02f4:
 	cmp	#1,r0
 	bra	ne,L_0302,nop
-	jsr	L_07e6,nop
-	bra	L_0314,nop
+	jsr	Draw1,nop
+	bra	DrawDone,nop
 L_0302:
 	cmp	#2,r0
 	bra	ne,L_0310,nop
-	jsr	L_0592,nop
-	bra	L_0314,nop
+	jsr	Draw2,nop
+	bra	DrawDone,nop
 L_0310:
-	jsr	L_0338,nop
-L_0314:
-	jsr	$20300136,nop
-	jsr	$20300146,nop
-	bra	L_01f8,nop
-L_0320:
-	jsr	$20300136,nop
-	jsr	$20300146,nop
-	mv_s	#$abcd0002,r0
-{	jsr	$203000e6,nop
+	jsr	DrawScaled,nop
+DrawDone:
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
+	bra	MainLoop,nop
+Quit:
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
+	mv_s	#MSG_DONE,r0
+{	jsr	SendPacket,nop
 	mv_s	#3,r4
 }
-	jmp	$20300038,nop
-L_0338:
+	jmp	LoaderExit,nop
+
+; Draw the sprite scaled, a line of the bitmap at a time.
+DrawScaled:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -169,14 +199,14 @@ L_035c:
 {	mv_s	#$242000,r24
 	and	#-16,r10,r25
 }
-	jsr	$20300104,nop
-	ld_s	$20100610,r16
+	jsr	Dma,nop
+	ld_s	SpriteSrc,r16
 	ld_s	$20100608,r14
 	st_s	#0,rv
 {	push	v2
 	asl	#16,r0
 }
-{	ld_s	$20100600,r13
+{	ld_s	Sprite,r13
 	add	r16,r0
 }
 	st_s	r0,ru
@@ -186,12 +216,12 @@ L_03a4:
 }
 	or	r2,>>#-16,r0
 	or	#$10000,r12,r1
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	st_s	#$20e060,$20100660
 	st_s	r0,$20100668
 	st_s	r1,$2010066c
 	st_s	#$20100400,$20100670
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	st_s	#$20c066,$20100660
@@ -228,7 +258,7 @@ L_0404:
 	addm	r18,r16,r16
 	add	#8,r15
 }
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	cmp	#0,r14
@@ -253,7 +283,7 @@ L_0462:
 	nop
 	mv_s	r3,r25
 	mv_s	#$201006b0,r26
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	mv_s	#$42000,r24
 }
 	ld_s	$20100620,r3
@@ -262,20 +292,20 @@ L_0462:
 {	mv_s	#$402000,r24
 	add	r0,r3
 }
-	mv_s	#$20100000,r26
-{	jsr	$20300104,nop
+	mv_s	#Palette,r26
+{	jsr	Dma,nop
 	mv_s	r3,r25
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	mv_s	#$10300000,r0
@@ -287,17 +317,17 @@ L_0462:
 	add	r0,r1,r25
 }
 	mv_s	#$402000,r24
-	jsr	$20300104,nop
+	jsr	Dma,nop
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	ld_s	(r31),r30
@@ -312,28 +342,28 @@ L_051e:
 	nop
 	mv_s	r3,r25
 	mv_s	#$201006c0,r26
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	mv_s	#$82000,r24
 }
-	jsr	$20300136,nop
-	jsr	$20300146,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 	ld_s	$201006c0,r3
 	nop
 	mv_s	r3,r25
-	mv_s	#$20100000,r26
-{	jsr	$20300104,nop
+	mv_s	#Palette,r26
+{	jsr	Dma,nop
 	mv_s	#$402000,r24
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	mv_s	#$10300000,r0
@@ -342,7 +372,7 @@ L_051e:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0592:
+Draw2:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -384,13 +414,13 @@ L_05f4:
 	lsr	#16,r17,r0
 	mul	r10,r0,>>acshift,r0
 	nop
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	r0,r11,r25
 }
-	ld_s	$20100610,r16
+	ld_s	SpriteSrc,r16
 	st_s	#0,rv
 	st_s	r16,ru
-	ld_s	$20100600,r13
+	ld_s	Sprite,r13
 	ld_s	$20100608,r14
 	push	v2
 L_061a:
@@ -438,7 +468,7 @@ L_065c:
 {	st_s	r4,(r15)
 	add	#4,r15
 }
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	cmp	#0,r14
@@ -455,7 +485,7 @@ L_065c:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_06a6:
+Draw0:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -496,13 +526,13 @@ L_0706:
 	lsr	#16,r17,r0
 	mul	r10,r0,>>acshift,r0
 	nop
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	r0,r11,r25
 }
-	ld_s	$20100610,r16
+	ld_s	SpriteSrc,r16
 	st_s	#0,rv
 	st_s	r16,ru
-	ld_s	$20100600,r13
+	ld_s	Sprite,r13
 	ld_s	$20100608,r14
 	push	v2
 L_072c:
@@ -523,7 +553,7 @@ L_073a:
 }
 	st_s	r1,$2010066c
 	st_s	#$20100400,$20100670
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	st_s	#$20c066,$20100660
@@ -556,7 +586,7 @@ L_0792:
 {	st_s	r7,(r15)
 	add	#4,r15
 }
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	cmp	#0,r14
@@ -573,13 +603,13 @@ L_0792:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_07e6:
+Draw1:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 	jsr	L_08da,nop
-	jsr	$20300136,nop
-	jsr	$20300146,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 	ld_s	$20100614,r17
 	ld_s	$20100618,r18
 	ld_s	$2010061c,r19
@@ -591,9 +621,9 @@ L_0812:
 {	jsr	L_098a,nop
 	lsr	#16,r17,r0
 }
-	ld_s	$20100610,r16
+	ld_s	SpriteSrc,r16
 	st_s	#0,rv
-	ld_s	$20100600,r13
+	ld_s	Sprite,r13
 	ld_s	$20100608,r14
 	st_s	r16,ru
 L_082e:
@@ -613,7 +643,7 @@ L_083c:
 }
 	st_s	r1,$2010066c
 	st_s	#$20100400,$20100670
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	st_s	#$20c066,$20100660
@@ -643,7 +673,7 @@ L_0892:
 {	st_s	r7,(r15)
 	add	#4,r15
 }
-{	jsr	$20300136,nop
+{	jsr	WaitMainDma,nop
 	st_s	#$20100660,mdmacptr
 }
 	cmp	#0,r14
@@ -675,7 +705,7 @@ L_08da:
 	add	r0,r3
 }
 	mv_s	#$20100690,r26
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	mv_s	r3,r25
 }
 	mv_s	#$201006ab,r4
@@ -692,22 +722,22 @@ L_08da:
 	nop
 	mv_s	#$402000,r24
 L_0936:
-	mv_s	#$20100000,r26
-{	jsr	$20300104,nop
+	mv_s	#Palette,r26
+{	jsr	Dma,nop
 	mv_s	r3,r25
 }
 	cmp	#3,r4
 	bra	eq,L_096c,nop
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 	add	#256,r25
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	add	#256,r26
 }
 L_096c:
@@ -740,7 +770,7 @@ L_098a:
 	mv_s	r3,r25
 }
 	mv_s	#$402000,r24
-{	jsr	$20300104,nop
+{	jsr	Dma,nop
 	mv_s	#$20100500,r26
 	add	r0,r25
 }
@@ -748,13 +778,15 @@ L_098a:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_09c8:
+
+; 1/r0 (r1 fraction bits), as the SDK's reciprocal.
+Recip:
 	msb	r0,r2
 {	sub	#9,r2,r3
 	push	v1
 }
 	as	>>r3,r0,r3
-	add	#$201009e0,r3,r4
+	add	#RecipTable,r3,r4
 {	ld_w	(r4),r3
 	copy	r0,r4
 }
@@ -778,7 +810,7 @@ L_09c8:
 	subm	r1,r2,r1
 }
 	as	>>r3,r0,r3
-	add	#$201009e0,r3
+	add	#RecipTable,r3
 	ld_w	(r3),r3
 	add	#29,r1
 	mul	r3,r0,>>r2,r0

@@ -1,165 +1,216 @@
-; sysram +$d6200: 620 bytes, run at $20300000 (loaded at $80106200)
+; The loader: a small program the game starts on each MPE it draws with,
+; which then runs whatever program the main processor sends it.
+;
+; It sits at the start of the MPE's instruction memory, and every program
+; it loads runs after it, at $20300180 (Program), with its data at the
+; start of data memory, $20100000. A program uses the loader's routines
+; (loader.inc names them): sending and receiving comm bus packets, and
+; DMA; when it is done it jumps to Exit, and the loader waits for the
+; next one.
+;
+; The main processor sends a packet (r0 to r3) for each program to run:
+;
+;	r0	the program's code, in main memory (0: run the program
+;		already loaded again)
+;	r1	its data
+;	r2	passed to the program in r0
+;	r3	bits 31-20: the code's size; bits 19-8: the data's size;
+;		bits 7-0: passed to the program in r1
+;
+; Kept in ismerlin at sysram +$d6200 ($80106200) and copied to $20300000.
+; weaponsel has a build without the hello (loader-weaponsel.s, NO_HELLO).
+
+LoaderStack	= $20100fd0
+DmaCommand	= $20100ff0	; the DMA command Dma writes
+ProgramData	= $20100000	; where the loaded program's data goes
+DMA_READ	= $2000		; DMA flag: from main memory into the MPE
 
 	.section code
 	.origin $20300000
 
-	jsr	L_0200,nop
-L_0004:
-	st_s	#$20100fd0,sp
-	jsr	L_00dc,nop
+Start:
+	jsr	Init,nop
+
+; Wait for a program, load it and run it.
+Wait:
+	st_s	#LoaderStack,sp
+	jsr	RecvPacket,nop
 	mv_v	v0,v2
-	mv_s	r10,r0
+	mv_s	r10,r0			; the program's arguments
 	and	#255,r11,r1
-	mv_s	r9,r10
-	lsr	#20,r11,r9
+	mv_s	r9,r10			; its data
+	lsr	#20,r11,r9		; its code's size
 	and	#$fff,r9,r9
-	lsr	#8,r11
+	lsr	#8,r11			; its data's size
 	and	#$fff,r11,r11
-	jmp	L_003c
-	jmp	L_0004,nop
-L_003c:
+	jmp	Load
+LoaderExit:				; where a program goes when it is done
+	jmp	Wait,nop
+Load:
 	cmp	#0,r8
-	bra	eq,L_0086,nop
-	mv_s	#L_0180,r26
+	bra	eq,Run,nop
+	mv_s	#Program,r26
 	mv_s	r8,r25
-L_004a:
-	mv_s	#$202000,r24
-	jsr	L_0104,nop
+CodeLoop:				; the code, 128 bytes at a time
+	mv_s	#(32<<16)|DMA_READ,r24
+	jsr	Dma,nop
 	sub	#128,r9
-	bra	gt,L_004a
+	bra	gt,CodeLoop
 	add	#128,r25
 	add	#128,r26
-	mv_s	#$20100000,r26
+	mv_s	#ProgramData,r26
 	mv_s	r10,r25
 	cmp	#0,r11
-	bra	eq,L_0086
-L_006e:
-	mv_s	#$402000,r24
-	jsr	L_0104,nop
+	bra	eq,Run
+DataLoop:				; the data, 256 bytes at a time
+	mv_s	#(64<<16)|DMA_READ,r24
+	jsr	Dma,nop
 	sub	#256,r11
-	bra	gt,L_006e
+	bra	gt,DataLoop
 	add	#256,r25
 	add	#256,r26
-L_0086:
-	mv_s	#L_0180,r8
+Run:
+	mv_s	#Program,r8
 	jmp	(r8),nop
-L_0090:
+
+; Send v0 to MPE r4 on the comm bus, again until it is taken.
+SendOnBus:
 	ld_s	commctl,r6
 	nop
-	btst	#15,r6
-	bra	ne,L_0090,nop
-L_009c:
+	btst	#15,r6			; still sending the last
+	bra	ne,SendOnBus,nop
+SendAgain:
 	st_s	#111,comminfo
 	st_s	r4,commctl
 	st_v	v0,commxmit
-L_00a8:
+SendWait:
 	ld_s	commctl,r6
 	nop
-	btst	#14,r6
-{	bra	ne,L_009c,nop
-	btst	#5,r6
+	btst	#14,r6			; refused
+{	bra	ne,SendAgain,nop
+	btst	#5,r6			; failed
 }
-{	bra	ne,L_009c,nop
+{	bra	ne,SendAgain,nop
 	btst	#15,r6
 }
 	rts	eq
-	bra	L_00a8
+	bra	SendWait
 	nop
 	nop
-L_00c4:
+
+; Wait for a packet from the comm bus: v0.
+RecvFromBus:
 	ld_s	commctl,r0
 	nop
-	btst	#31,r0
-	bra	eq,L_00c4,nop
+	btst	#31,r0			; one has come
+	bra	eq,RecvFromBus,nop
 	nop
 	nop
 	nop
 	ld_v	commrecv,v0
 	rts	nop
-L_00dc:
+
+; Receiving and sending go through the routines just before the interrupt
+; handler (intvec1 - 8 and - 16), where the BIOS has them on MPE 0; on the
+; other MPEs Init points intvec1 at Dma, after the loader's own.
+RecvPacket:
 	ld_s	intvec1,r6
 	nop
 	sub	#8,r6
 	jmp	(r6),nop
-L_00e6:
+SendPacket:
 	ld_s	intvec1,r6
 	nop
 {	mv_s	#111,r5
 	sub	#16,r6
 }
 	jmp	(r6),nop
-	bra	L_0090,nop
-	add	r0,r0
-	add	r0,r0
-	bra	L_00c4,nop
-	add	r0,r0
-	add	r0,r3
-L_0104:
+	bra	SendOnBus,nop		; Dma - 16
+	.dc.l	0
+	bra	RecvFromBus,nop		; Dma - 8
+	.dc.l	3
+
+; DMA between main memory and this MPE's: r24 the flags (length in longs
+; and direction), r25 the address in main memory, r26 the address here.
+; System RAM ($80000000 up) is on the other bus, SDRAM on the main bus.
+; Returns when it is done.
+Dma:
 	push	v0
-{	mv_s	#$20500610,r0
+{	mv_s	#$20500610,r0		; mdmacptr
 	btst	#31,r25
 }
-{	bra	eq,L_011c,nop
-	mv_s	#$20100ff0,r1
+{	bra	eq,DmaGo,nop
+	mv_s	#DmaCommand,r1
 }
-	sub	#256,r0
-L_011c:
+	sub	#256,r0			; odmacptr
+DmaGo:
 	st_v	v6,(r1)
 {	st_s	r1,(r0)
-	sub	#16,r0
+	sub	#16,r0			; its control register
 }
-L_0124:
+DmaBusy:
 	ld_s	(r0),r1
 	nop
 	bits	#4,>>#0,r1
-	bra	ne,L_0124,nop
+	bra	ne,DmaBusy,nop
 	rts
 	pop	v0
 	nop
-L_0136:
+
+; Wait until the main bus DMA, or the other bus's, has finished.
+WaitMainDma:
 	ld_s	mdmactl,r29
 	nop
 	bits	#4,>>#0,r29
-	bra	ne,L_0136,nop
+	bra	ne,WaitMainDma,nop
 	rts	nop
-L_0146:
+WaitOtherDma:
 	ld_s	odmactl,r29
 	nop
 	bits	#4,>>#0,r29
-	bra	ne,L_0146,nop
+	bra	ne,WaitOtherDma,nop
 	rts	nop
-	.space 42
-L_0180:
-	.space 128
-L_0200:
-	st_s	#$20100fd0,sp
-	mv_s	#$20100ff0,r31
+	.space	42
+
+; The program it loads runs here. Until the first one, this is
+; uninitialized, and the start-up code follows.
+Program:
+	.space	128
+
+; Start-up: the stack, DMA and the comm bus; then (but for NO_HELLO) wait
+; for the main processor's hello ($12349876), and when that asks
+; ($11111111) answer $22222222 and stop.
+Init:
+	st_s	#LoaderStack,sp
+	mv_s	#DmaCommand,r31
 	st_s	#32,odmactl
 	st_s	#0,acshift
 	ld_s	configa,r0
 	nop
-	and	#$ff00,r0,r0
+	and	#$ff00,r0,r0		; which MPE this is
 	cmp	#0,r0
-	bra	eq,L_023a,nop
-	mv_s	#-1,r30
+	bra	eq,Hello,nop
+	mv_s	#-1,r30			; not MPE 0: no interrupts
 	st_s	r30,inten1clr
 	st_s	#0,inten2sel
-	mv_s	#L_0104,r0
+	mv_s	#Dma,r0
 	st_s	r0,intvec1
-L_023a:
+Hello:
+	.ifndef NO_HELLO
 	push	v7,rz
-	jsr	L_00dc,nop
+	jsr	RecvPacket,nop
 	pop	v7,rz
 	cmp	#$12349876,r0
-	bra	ne,L_023a,nop
+	bra	ne,Hello,nop
 	cmp	#$11111111,r1
-	bra	ne,L_026a,nop
+	bra	ne,InitDone,nop
 	mv_s	#3,r4
 	sub_sv	v0,v0
 	mv_s	#$22222222,r0
-	jsr	L_00e6,nop
+	jsr	SendPacket,nop
 	halt
-L_0266:
-	bra	L_0266,nop
-L_026a:
+Halted:
+	bra	Halted,nop
+	.endif
+InitDone:
 	rts	nop

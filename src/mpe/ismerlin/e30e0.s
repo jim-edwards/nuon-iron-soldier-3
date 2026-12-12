@@ -1,8 +1,25 @@
-; sysram +$e30e0: 1374 bytes, run at $20300180 (loaded at $801130e0)
+; The line program: it draws lines into the frame buffer, z-buffered.
+;
+; It asks MPE 3 for work with READY_LINES; the answer is QUIT, or a list
+; of lines (r1, r2 of them), 16 bytes each: x0 and y0, x1 and y1 (16 bits
+; each), and the depth at each end. Line steps along the longer axis a
+; pixel at a time, interpolating y (or x) and the depth, and Plot writes
+; each pixel that is nearer than what is there.
+;
+; After the main loop is an older line routine nothing calls: no depth,
+; drawn from the left or top end.
+;
+; Kept in ismerlin at sysram +$e30e0 ($801130e0).
+
+	.include "../loader.inc"
+
+MSG_READY_LINES	= $abcd0007	; to MPE 3: ready for lines
+Lines		= $20100130	; the lines being drawn
 
 	.section code
 	.origin $20300180
 
+Start:
 	st_s	#$20100fd0,sp
 	mv_s	#$20100ff0,r31
 	st_s	#0,acshift
@@ -10,11 +27,11 @@
 	or	#$2000,r24,r24
 	mv_s	r0,r25
 	mv_s	#$20100100,r26
-	jsr	$20300104,nop
-	jsr	$20300136,nop
-	jsr	$20300146,nop
+	jsr	Dma,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 {	mv_s	#$402000,r24
-	jsr	$20300104
+	jsr	Dma
 }
 	mv_s	#$800c367c,r25
 	mv_s	#$20100670,r26
@@ -23,25 +40,27 @@
 	st_s	r0,$20100654
 	st_s	#$20100000,$20100660
 	st_s	#$10400000,linpixctl
-L_01e2:
+
+; Ask for lines, and draw them.
+MainLoop:
 	mv_s	#3,r4
 	sub_sv	v0,v0
-	mv_s	#$abcd0007,r0
+	mv_s	#MSG_READY_LINES,r0
 	mv_s	#1,r1
-	jsr	$203000e6,nop
-	jsr	$203000dc,nop
-	cmp	#$abcd0012,r0
-	bra	eq,L_0266,nop
+	jsr	SendPacket,nop
+	jsr	RecvPacket,nop
+	cmp	#MSG_QUIT,r0
+	bra	eq,Quit,nop
 	mv_s	r1,r25
-	mv_s	#$20100130,r26
+	mv_s	#Lines,r26
 	asl	#18,r2,r24
 	or	#$2000,r24,r24
-	jsr	$20300104,nop
-	jsr	$20300136,nop
-	jsr	$20300146,nop
-	mv_s	#$20100130,r5
+	jsr	Dma,nop
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
+	mv_s	#Lines,r5
 	st_s	r2,rc0
-L_0228:
+LineLoop:
 {	ld_s	(r5),r0
 	add	#4,r5
 }
@@ -62,19 +81,19 @@ L_0228:
 	asl	#12,r9
 	asl	#12,r10
 	asl	#12,r11
-	jsr	L_0374,nop
+	jsr	Line,nop
 {	addr	#0,rx
 	dec	rc0
 }
-	bra	c0ne,L_0228,nop
-	bra	L_01e2,nop
-L_0266:
-	jsr	$20300136,nop
-	jsr	$20300146,nop
+	bra	c0ne,LineLoop,nop
+	bra	MainLoop,nop
+Quit:
+	jsr	WaitMainDma,nop
+	jsr	WaitOtherDma,nop
 	mv_s	#3,r4
-	mv_s	#$abcd0002,r0
-	jsr	$203000e6,nop
-	jmp	$20300038,nop
+	mv_s	#MSG_DONE,r0
+	jsr	SendPacket,nop
+	jmp	LoaderExit,nop
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -102,7 +121,7 @@ L_02b6:
 	sub	r9,r11,r13
 	mv_s	r12,r0
 	mv_s	#16,r1
-	jsr	L_06ac,nop
+	jsr	RecipFast,nop
 	mul	r0,r13,>>r1,r13
 	mv_s	r8,r14
 	mv_s	r9,r15
@@ -116,7 +135,7 @@ L_02b6:
 L_02ec:
 	lsr	#16,r14,r0
 	lsr	#16,r15,r1
-	jsr	L_053a,nop
+	jsr	Plot,nop
 	add	#$10000,r14
 	add	r13,r15
 	cmp	r10,r14
@@ -136,7 +155,7 @@ L_031c:
 	sub	r9,r11,r13
 	mv_s	r13,r0
 	mv_s	#16,r1
-	jsr	L_06ac,nop
+	jsr	RecipFast,nop
 	mul	r0,r12,>>r1,r12
 	mv_s	r9,r15
 	mv_s	r8,r14
@@ -150,7 +169,7 @@ L_031c:
 L_0352:
 	lsr	#16,r14,r0
 	lsr	#16,r15,r1
-	jsr	L_053a,nop
+	jsr	Plot,nop
 	add	r12,r14
 	add	#$10000,r15
 	cmp	r11,r15
@@ -160,7 +179,9 @@ L_036c:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0374:
+
+; Draw the line r8,r9 - r10,r11 (16.16), depth r6 to r7.
+Line:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -194,7 +215,7 @@ L_03ac:
 	bra	eq,L_0532,nop
 	mv_s	r12,r0
 	mv_s	#16,r1
-	jsr	L_065e,nop
+	jsr	Recip,nop
 	mul	r0,r13,>>r1,r13
 	mul	r0,r16,>>r1,r16
 	mv_s	r8,r14
@@ -210,7 +231,7 @@ L_03ac:
 L_03f8:
 	mv_s	r17,r0
 	mv_s	#16,r1
-	jsr	L_06ac,nop
+	jsr	RecipFast,nop
 	sub	#16,r1
 	mul	r18,r0,>>r1,r0
 	nop
@@ -231,7 +252,7 @@ L_03f8:
 	add_p	v6,v5,v5
 	st_p	v5,$20100000
 	st_s	r2,$20100004
-	jsr	L_053a,nop
+	jsr	Plot,nop
 	add	#$10000,r14
 	add	r13,r15
 	sub	r16,r17
@@ -260,7 +281,7 @@ L_047a:
 	bra	eq,L_0532,nop
 	mv_s	r13,r0
 	mv_s	#16,r1
-	jsr	L_065e,nop
+	jsr	Recip,nop
 	mul	r0,r12,>>r1,r12
 	mul	r0,r16,>>r1,r16
 	mv_s	r8,r14
@@ -278,7 +299,7 @@ L_047a:
 L_04cc:
 	mv_s	r17,r0
 	mv_s	#16,r1
-	jsr	L_06ac,nop
+	jsr	RecipFast,nop
 	sub	#16,r1
 	mul	r18,r0,>>r1,r0
 	nop
@@ -299,7 +320,7 @@ L_04cc:
 	add_p	v6,v5,v5
 	st_p	v5,$20100000
 	st_s	r2,$20100004
-	jsr	L_053a,nop
+	jsr	Plot,nop
 	add	r12,r14
 	add	#$10000,r15
 	sub	r16,r17
@@ -310,7 +331,9 @@ L_0532:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_053a:
+
+; Plot the pixel r0,r1 if it is nearer than what is there.
+Plot:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -322,7 +345,7 @@ L_053a:
 	st_s	r0,$20100658
 	st_s	r1,$2010065c
 	st_s	#$20100650,mdmacptr
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
@@ -346,7 +369,7 @@ L_053a:
 	st_s	r0,$20100658
 	st_s	r1,$2010065c
 	st_s	#$20100650,mdmacptr
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 L_05e2:
 	ld_s	(r31),r30
 	add	#4,r31
@@ -362,7 +385,7 @@ L_05ea:
 	st_s	r0,$20100658
 	st_s	r1,$2010065c
 	st_s	#$20100650,mdmacptr
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
@@ -377,12 +400,14 @@ L_0624:
 	st_s	r0,$20100658
 	st_s	r1,$2010065c
 	st_s	#$20100650,mdmacptr
-	jsr	$20300136,nop
+	jsr	WaitMainDma,nop
 	ld_s	(r31),r30
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_065e:
+
+; 1/r0 (r1 fraction bits), as the SDK's reciprocal.
+Recip:
 {	msb	r0,r2
 	push	v1
 }
@@ -409,7 +434,9 @@ L_065e:
 	pop	v1
 }
 	nop
-L_06ac:
+
+; The same, unrefined.
+RecipFast:
 	msb	r0,r2
 {	sub	#9,r2,r3
 	subm	r1,r2,r1

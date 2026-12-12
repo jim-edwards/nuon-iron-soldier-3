@@ -1,108 +1,123 @@
-; sysram +$dc010: 3592 bytes, run at $20300000 (loaded at $8010c010)
+; A one-shot 2D program: the game loads it at $20300000 on its own (stop
+; the MPE, copy, start: no loader), sends it four packets, the last long
+; of which (OpType) says which of 14 operations to do on the frame buffer
+; or a bitmap, and it does that one and halts. The operations are numbered
+; as the game numbers them; ddff0.s and weaponsel/271c18.s do others of
+; the same numbering.
+;
+; Kept in ismerlin at sysram +$dc010 ($8010c010).
+
+Stack		= $201007e0
+Packets		= $201003a0	; the four packets
+OpType		= $201003dc	; which operation
+LineDma		= $20100440	; the line DMA command
 
 	.section code
 	.origin $20300000
 
-	st_s	#$201007e0,sp
+Start:
+	st_s	#Stack,sp
 	mv_s	#$20100800,r31
 	st_s	#32,odmactl
-	st_s	#$20c062,$20100440
+	st_s	#$20c062,LineDma
 	mv_s	#$201000a0,r0
 	st_s	r0,$20100450
-	jsr	L_051c,nop
-	st_v	v0,$201003a0
-	jsr	L_051c,nop
+	jsr	Receive,nop
+	st_v	v0,Packets
+	jsr	Receive,nop
 	st_v	v0,$201003b0
-	jsr	L_051c,nop
+	jsr	Receive,nop
 	st_v	v0,$201003c0
-	jsr	L_051c,nop
+	jsr	Receive,nop
 	st_v	v0,$201003d0
 	st_s	#$10600000,linpixctl
 	st_s	#0,acshift
-	ld_v	$201003a0,v0
+	ld_v	Packets,v0
 	ld_v	$201003b0,v1
-	ld_s	$201003dc,r8
+	ld_s	OpType,r8
 	nop
 	cmp	#0,r8
 	bra	ne,L_006c,nop
-	jsr	L_0192,nop
-	bra	L_012a,nop
+	jsr	Op0,nop
+	bra	Halt,nop
 L_006c:
 	cmp	#1,r8
 	bra	ne,L_007a,nop
-	jsr	L_024e,nop
-	bra	L_012a,nop
+	jsr	Op1,nop
+	bra	Halt,nop
 L_007a:
 	cmp	#2,r8
 	bra	ne,L_0088,nop
-	jsr	L_01ea,nop
-	bra	L_012a,nop
+	jsr	Op2,nop
+	bra	Halt,nop
 L_0088:
 	cmp	#3,r8
 	bra	ne,L_0096,nop
-	jsr	L_0536,nop
-	bra	L_012a,nop
+	jsr	Op3,nop
+	bra	Halt,nop
 L_0096:
 	cmp	#4,r8
 	bra	ne,L_00a4,nop
-	jsr	L_0654,nop
-	bra	L_012a,nop
+	jsr	Op4,nop
+	bra	Halt,nop
 L_00a4:
 	cmp	#5,r8
 	bra	ne,L_00b2,nop
-	jsr	L_06b6,nop
-	bra	L_012a,nop
+	jsr	Op5,nop
+	bra	Halt,nop
 L_00b2:
 	cmp	#6,r8
 	bra	ne,L_00c0,nop
-	jsr	L_085c,nop
-	bra	L_012a,nop
+	jsr	Op6,nop
+	bra	Halt,nop
 L_00c0:
 	cmp	#7,r8
 	bra	ne,L_00ce,nop
-	jsr	L_02bc,nop
-	bra	L_012a,nop
+	jsr	Op7,nop
+	bra	Halt,nop
 L_00ce:
 	cmp	#8,r8
 	bra	ne,L_00dc,nop
-	jsr	L_0968,nop
-	bra	L_012a,nop
+	jsr	Op8,nop
+	bra	Halt,nop
 L_00dc:
 	cmp	#9,r8
 	bra	ne,L_00ea,nop
-	jsr	L_0a8a,nop
-	bra	L_012a,nop
+	jsr	Op9,nop
+	bra	Halt,nop
 L_00ea:
 	cmp	#10,r8
 	bra	ne,L_00f8,nop
-	jsr	L_0b2c,nop
-	bra	L_012a,nop
+	jsr	Op10,nop
+	bra	Halt,nop
 L_00f8:
 	cmp	#11,r8
 	bra	ne,L_0106,nop
-	jsr	L_0c30,nop
-	bra	L_012a,nop
+	jsr	Op11,nop
+	bra	Halt,nop
 L_0106:
 	cmp	#12,r8
 	bra	ne,L_0114,nop
-	jsr	L_0ce4,nop
-	bra	L_012a,nop
+	jsr	Op12,nop
+	bra	Halt,nop
 L_0114:
 	cmp	#13,r8
 	bra	ne,L_0122,nop
-	jsr	L_0d4a,nop
-	bra	L_012a,nop
+	jsr	Op13,nop
+	bra	Halt,nop
 L_0122:
 	jsr	L_0172,nop
 	jsr	L_0182,nop
-L_012a:
+
+; Done: stop (r29 says so, for debugging).
+Halt:
 	mv_s	#$12340002,r29
 	halt
 	nop
 	nop
 	mv_s	#$12340003,r29
-L_013c:
-	bra	L_013c,nop
+Halted:
+	bra	Halted,nop
 L_0140:
 	push	v0
 {	mv_s	#$20500610,r0
@@ -137,7 +152,7 @@ L_0182:
 	bits	#4,>>#0,r29
 	bra	ne,L_0182,nop
 	rts	nop
-L_0192:
+Op0:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -162,12 +177,12 @@ L_0192:
 	rts
 	nop
 	nop
-L_01ea:
+Op2:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
 L_01f0:
-	jsr	L_051c,nop
+	jsr	Receive,nop
 	cmp	#0,r0
 	bra	eq,L_0246,nop
 	mv_s	#$402000,r24
@@ -192,7 +207,7 @@ L_0246:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_024e:
+Op1:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -226,7 +241,7 @@ L_0288:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_02bc:
+Op7:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -308,9 +323,9 @@ L_03ce:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 L_0406:
 	ld_s	mdmactl,r0
 	nop
@@ -378,9 +393,9 @@ L_042a:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 L_04d0:
 	ld_s	mdmactl,r0
 	nop
@@ -412,18 +427,20 @@ L_0508:
 	rts
 	nop
 	nop
-L_051c:
+
+; Wait for a packet from the comm bus: v0.
+Receive:
 	ld_s	commctl,r5
 	nop
 	btst	#31,r5
-	bra	eq,L_051c,nop
+	bra	eq,Receive,nop
 	nop
 	nop
 	nop
 	nop
 	ld_v	commrecv,v0
 	rts	nop
-L_0536:
+Op3:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -444,9 +461,9 @@ L_0556:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	mv_s	#$20e040,r0
 	mv_s	r25,r1
@@ -454,9 +471,9 @@ L_0556:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201001a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	push	v2
 	mv_s	#$201000a0,r0
@@ -489,9 +506,9 @@ L_05cc:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	add	#64,r9
 	cmp	#320,r9
@@ -503,18 +520,18 @@ L_05cc:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0654:
+Op4:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
-	st_s	r6,$20100440
+	st_s	r6,LineDma
 	st_s	r1,$20100444
 	st_s	#$201001a0,$20100450
 	asl	#16,r4
 	asl	#16,r5
 L_066e:
 	push	v1
-	jsr	L_051c,nop
+	jsr	Receive,nop
 	pop	v1
 	cmp	#0,r3
 	bra	eq,L_06aa,nop
@@ -526,7 +543,7 @@ L_066e:
 	mv_s	r0,r25
 	mv_s	#$201001a0,r26
 	jsr	L_0140,nop
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	bra	L_066e,nop
 L_06aa:
@@ -536,7 +553,7 @@ L_06aa:
 	rts
 	nop
 	nop
-L_06b6:
+Op5:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -546,7 +563,7 @@ L_06b6:
 	bra	eq,L_0780,nop
 	asl	#4,r6
 	or	#$20c008,r6,r6
-	st_s	r6,$20100440
+	st_s	r6,LineDma
 	st_s	r0,$20100444
 	mv_s	#$201001a0,r20
 	mv_s	#$201000a0,r21
@@ -580,7 +597,7 @@ L_0730:
 	st_s	r10,$20100448
 	st_s	r11,$2010044c
 	st_s	r20,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 {	mv_s	r20,r22
 	copy	r21,r20
 }
@@ -617,12 +634,12 @@ L_07a4:
 	jsr	L_0140,nop
 	add	#256,r5
 	mv_s	#$20e040,r16
-	st_s	r16,$20100440
+	st_s	r16,LineDma
 	st_s	r0,$20100444
 	st_s	r10,$20100448
 	st_s	r11,$2010044c
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	st_s	#64,rc0
 	mv_s	#$201001a0,r16
@@ -641,12 +658,12 @@ L_080a:
 	add	#4,r16
 	add	#4,r17
 	mv_s	#$20c040,r16
-	st_s	r16,$20100440
+	st_s	r16,LineDma
 	st_s	r0,$20100444
 	st_s	r10,$20100448
 	st_s	r11,$2010044c
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	add	#64,r10
 	sub	#64,r8
@@ -660,7 +677,7 @@ L_080a:
 	rts
 	nop
 	nop
-L_085c:
+Op6:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -668,7 +685,7 @@ L_085c:
 	mv_s	#$201001a0,r20
 	mv_s	#$201000a0,r21
 	mv_s	#$20c060,r16
-	st_s	r16,$20100440
+	st_s	r16,LineDma
 	st_s	r0,$20100444
 	mv_s	r5,r12
 	mv_s	r2,r11
@@ -734,7 +751,7 @@ L_08d6:
 	st_s	r10,$20100448
 	pop	v2
 L_0936:
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 {	mv_s	r20,r22
 	copy	r21,r20
 }
@@ -752,7 +769,7 @@ L_0936:
 	rts
 	nop
 	nop
-L_0968:
+Op8:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -770,9 +787,9 @@ L_0984:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	push	v2
 	mv_s	#$201000a0,r0
@@ -821,9 +838,9 @@ L_09ea:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201001a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	add	#64,r9
 	cmp	#320,r9
@@ -835,7 +852,7 @@ L_09ea:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0a8a:
+Op9:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -855,8 +872,8 @@ L_0a90:
 	or	#$10000,r10,r10
 	or	#$10000,r11,r11
 	st_s	#$201000a0,$20100450
-	st_v	v2,$20100440
-	st_s	#$20100440,mdmacptr
+	st_v	v2,LineDma
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	st_s	r7,$201000a4
 	ld_p	$201000a0,v4
@@ -869,8 +886,8 @@ L_0a90:
 	mv_s	#-1,r23
 	st_p	v5,$201000a0
 	mv_s	#$20c060,r8
-	st_s	r8,$20100440
-	st_s	#$20100440,mdmacptr
+	st_s	r8,LineDma
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	sub	#1,r2
 	bra	gt,L_0a90,nop
@@ -878,7 +895,7 @@ L_0a90:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0b2c:
+Op10:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -903,9 +920,9 @@ L_0b54:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	push	v0
 	push	v1
@@ -943,9 +960,9 @@ L_0ba4:
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	add	#63,r9
 	cmp	#320,r9
@@ -960,7 +977,7 @@ L_0ba4:
 	rts
 	nop
 	nop
-L_0c30:
+Op11:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -999,15 +1016,15 @@ L_0c6e:
 	nop
 	asl	#4,r0
 	or	#$20c000,r0,r0
-	ld_s	$201003a0,r1
+	ld_s	Packets,r1
 	nop
 	mv_s	#$400000,r2
 	mv_s	#$10000,r3
 	or	r8,r3
 	or	r9,r2
-	st_v	v0,$20100440
+	st_v	v0,LineDma
 	st_s	#$201000a0,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	add	#64,r9
 	cmp	#320,r9
@@ -1022,7 +1039,7 @@ L_0c6e:
 	rts
 	nop
 	nop
-L_0ce4:
+Op12:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -1035,9 +1052,9 @@ L_0cee:
 	mv_s	r3,r11
 	or	#$20000,r11,r11
 	mv_s	#$201000a0,r12
-	st_v	v2,$20100440
+	st_v	v2,LineDma
 	st_s	r12,$20100450
-	st_s	#$20100440,mdmacptr
+	st_s	#LineDma,mdmacptr
 	jsr	L_0172,nop
 	mv_s	r1,r25
 	mv_s	#$400000,r24
@@ -1053,7 +1070,7 @@ L_0cee:
 	add	#4,r31
 	st_s	r30,rz
 	rts	nop
-L_0d4a:
+Op13:
 	ld_s	rz,r30
 	sub	#4,r31
 	st_s	r30,(r31)
@@ -1088,7 +1105,7 @@ L_0d8a:
 	ld_s	$20100438,r6
 	and	#$ffff,r2,r2
 	or	#$30000,r2,r2
-	jsr	L_0192,nop
+	jsr	Op0,nop
 	pop	v2
 	pop	v1
 	pop	v0
@@ -1105,7 +1122,7 @@ L_0d8a:
 	and	#$ffff,r2,r2
 	or	#$30000,r2,r2
 	add	#3,r2
-	jsr	L_0192,nop
+	jsr	Op0,nop
 	pop	v2
 	pop	v1
 	pop	v0
