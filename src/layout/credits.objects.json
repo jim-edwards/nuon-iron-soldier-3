@@ -363,6 +363,34 @@
     ]
    },
    "symbols": {}
+  },
+  {
+   "lib": "game/libnise.a(NISEcore0.cof)",
+   "sections": {
+    "nisec": [
+     2147867552,
+     2696
+    ],
+    "nised": [
+     2147870256,
+     1964
+    ]
+   },
+   "symbols": {}
+  },
+  {
+   "lib": "game/libnise.a(NISEcoreX.cof)",
+   "sections": {
+    "nisecx": [
+     2147872288,
+     2696
+    ],
+    "nisedx": [
+     2147874992,
+     1964
+    ]
+   },
+   "symbols": {}
   }
  ]
 }

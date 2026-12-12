@@ -475,56 +475,162 @@
    {
     "kind": "data",
     "offset": 2201920,
-    "size": 334,
+    "size": 336,
     "file": "sysram-219940.bin"
    },
    {
     "kind": "code",
-    "offset": 2202254,
-    "size": 1042,
-    "file": "sysram-219a8e.s"
+    "offset": 2202256,
+    "size": 1040,
+    "file": "menu/219a90.s"
    },
    {
     "kind": "data",
     "offset": 2203296,
-    "size": 1618,
+    "size": 1632,
     "file": "sysram-219ea0.bin"
    },
    {
     "kind": "code",
-    "offset": 2204914,
-    "size": 1488,
-    "file": "sysram-21a4f2.s"
+    "offset": 2204928,
+    "size": 156,
+    "file": "front/a.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2205084,
+    "size": 4,
+    "file": "sysram-21a59c.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2205088,
+    "size": 1314,
+    "file": "front/b.s"
    },
    {
     "kind": "data",
     "offset": 2206402,
-    "size": 4016,
+    "size": 4030,
     "file": "sysram-21aac2.bin"
    },
    {
     "kind": "code",
-    "offset": 2210418,
-    "size": 9862,
-    "file": "sysram-21ba72.s"
+    "offset": 2210432,
+    "size": 1492,
+    "file": "front/c1.s"
    },
    {
     "kind": "data",
-    "offset": 2220280,
-    "size": 1834,
-    "file": "sysram-21e0f8.bin"
+    "offset": 2211924,
+    "size": 12,
+    "file": "sysram-21c054.bin"
    },
    {
     "kind": "code",
-    "offset": 2222114,
-    "size": 2902,
-    "file": "sysram-21e822.s"
+    "offset": 2211936,
+    "size": 86,
+    "file": "front/c2.s"
    },
    {
     "kind": "data",
-    "offset": 2225016,
-    "size": 1956,
-    "file": "sysram-21f378.bin"
+    "offset": 2212022,
+    "size": 10,
+    "file": "sysram-21c0b6.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2212032,
+    "size": 1970,
+    "file": "front/c3.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2214002,
+    "size": 14,
+    "file": "sysram-21c872.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2214016,
+    "size": 442,
+    "file": "front/c4.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2214458,
+    "size": 6,
+    "file": "sysram-21ca3a.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2214464,
+    "size": 100,
+    "file": "front/c5.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2214564,
+    "size": 12,
+    "file": "sysram-21caa4.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 2214576,
+    "size": 2972,
+    "file": "front/c6.s"
+   },
+   {
+    "kind": "data",
+    "offset": 2217548,
+    "size": 20,
+    "file": "sysram-21d64c.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 2217568,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nisec"
+   },
+   {
+    "kind": "data",
+    "offset": 2220264,
+    "size": 8,
+    "file": "sysram-21e0e8.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 2220272,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nised"
+   },
+   {
+    "kind": "data",
+    "offset": 2222236,
+    "size": 68,
+    "file": "sysram-21e89c.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 2222304,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisecx"
+   },
+   {
+    "kind": "data",
+    "offset": 2225000,
+    "size": 8,
+    "file": "sysram-21f368.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 2225008,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisedx"
    }
   ]
  },

@@ -33,6 +33,8 @@ Written by nuon-libplace.py.
 | `official/libgcc.a(_fixdfsi.o)` | $80369ec0 | text $80369ec0 |
 | `official/libgcc.a(_floatsidf.o)` | $80369f40 | text $80369f40 |
 | `official/libgcc.a(_muldf3.o)` | $80369fc0 | text $80369fc0 |
+| `game/libnise.a(NISEcore0.cof)` | $80376fe0 | nisec $80376fe0, nised $80377a70 |
+| `game/libnise.a(NISEcoreX.cof)` | $80378260 | nisecx $80378260, nisedx $80378cf0 |
 
 Not placed:
 

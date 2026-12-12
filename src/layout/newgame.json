@@ -469,44 +469,66 @@
    {
     "kind": "data",
     "offset": 3433712,
-    "size": 334,
+    "size": 336,
     "file": "sysram-3464f0.bin"
    },
    {
     "kind": "code",
-    "offset": 3434046,
-    "size": 816,
-    "file": "sysram-34663e.s"
+    "offset": 3434048,
+    "size": 814,
+    "file": "newgame/346640.s"
    },
    {
     "kind": "data",
     "offset": 3434862,
-    "size": 1636,
+    "size": 1650,
     "file": "sysram-34696e.bin"
    },
    {
-    "kind": "code",
-    "offset": 3436498,
-    "size": 2726,
-    "file": "sysram-346fd2.s"
+    "kind": "object",
+    "offset": 3436512,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nisec"
    },
    {
     "kind": "data",
-    "offset": 3439224,
-    "size": 1834,
-    "file": "sysram-347a78.bin"
+    "offset": 3439208,
+    "size": 8,
+    "file": "sysram-347a68.bin"
    },
    {
-    "kind": "code",
-    "offset": 3441058,
-    "size": 2902,
-    "file": "sysram-3481a2.s"
+    "kind": "object",
+    "offset": 3439216,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nised"
    },
    {
     "kind": "data",
-    "offset": 3443960,
-    "size": 1956,
-    "file": "sysram-348cf8.bin"
+    "offset": 3441180,
+    "size": 68,
+    "file": "sysram-34821c.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 3441248,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisecx"
+   },
+   {
+    "kind": "data",
+    "offset": 3443944,
+    "size": 8,
+    "file": "sysram-348ce8.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 3443952,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisedx"
    }
   ]
  },

@@ -50,6 +50,8 @@ Written by nuon-libplace.py.
 | `official/libgcc.a(_cmpdf2.o)` | $8022b580 | text $8022b580 |
 | `official/libgcc.a(_divdf3.o)` | $8022b5e0 | text $8022b5e0 |
 | `official/libgcc.a(_fixdfsi.o)` | $8022b6e0 | text $8022b6e0 |
+| `game/libnise.a(NISEcore0.cof)` | $802fd240 | nisec $802fd240, nised $802fdcd0 |
+| `game/libnise.a(NISEcoreX.cof)` | $802fe4c0 | nisecx $802fe4c0, nisedx $802fef50 |
 
 Not placed:
 

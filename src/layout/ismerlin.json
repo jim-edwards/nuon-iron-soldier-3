@@ -761,152 +761,210 @@
    {
     "kind": "data",
     "offset": 876188,
-    "size": 1366,
+    "size": 868,
     "file": "sysram-0d5e9c.bin"
    },
    {
     "kind": "code",
-    "offset": 877554,
-    "size": 3650,
-    "file": "sysram-0d63f2.s"
+    "offset": 877056,
+    "size": 620,
+    "file": "loader.s"
+   },
+   {
+    "kind": "data",
+    "offset": 877676,
+    "size": 4,
+    "file": "sysram-0d646c.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 877680,
+    "size": 3524,
+    "file": "ismerlin/d6470.s"
    },
    {
     "kind": "data",
     "offset": 881204,
-    "size": 2238,
+    "size": 2252,
     "file": "sysram-0d7234.bin"
    },
    {
     "kind": "code",
-    "offset": 883442,
-    "size": 2260,
-    "file": "sysram-0d7af2.s"
+    "offset": 883456,
+    "size": 2246,
+    "file": "ismerlin/d7b00.s"
    },
    {
     "kind": "data",
     "offset": 885702,
-    "size": 3036,
+    "size": 3050,
     "file": "sysram-0d83c6.bin"
    },
    {
     "kind": "code",
-    "offset": 888738,
-    "size": 3452,
-    "file": "sysram-0d8fa2.s"
+    "offset": 888752,
+    "size": 3438,
+    "file": "ismerlin/d8fb0.s"
    },
    {
     "kind": "data",
     "offset": 892190,
-    "size": 2788,
+    "size": 2802,
     "file": "sysram-0d9d1e.bin"
    },
    {
     "kind": "code",
-    "offset": 894978,
-    "size": 3516,
-    "file": "sysram-0da802.s"
+    "offset": 894992,
+    "size": 3502,
+    "file": "ismerlin/da810.s"
    },
    {
     "kind": "data",
     "offset": 898494,
-    "size": 2628,
+    "size": 2642,
     "file": "sysram-0db5be.bin"
    },
    {
     "kind": "code",
-    "offset": 901122,
-    "size": 3606,
-    "file": "sysram-0dc002.s"
+    "offset": 901136,
+    "size": 3592,
+    "file": "ismerlin/dc010.s"
    },
    {
     "kind": "data",
     "offset": 904728,
-    "size": 2522,
+    "size": 2536,
     "file": "sysram-0dce18.bin"
    },
    {
     "kind": "code",
-    "offset": 907250,
-    "size": 878,
-    "file": "sysram-0dd7f2.s"
+    "offset": 907264,
+    "size": 864,
+    "file": "ismerlin/dd800.s"
    },
    {
     "kind": "data",
     "offset": 908128,
-    "size": 1154,
+    "size": 992,
     "file": "sysram-0ddb60.bin"
    },
    {
     "kind": "code",
-    "offset": 909282,
-    "size": 3714,
-    "file": "sysram-0ddfe2.s"
+    "offset": 909120,
+    "size": 140,
+    "file": "ismerlin/ddf40.s"
+   },
+   {
+    "kind": "data",
+    "offset": 909260,
+    "size": 36,
+    "file": "sysram-0ddfcc.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 909296,
+    "size": 3700,
+    "file": "ismerlin/ddff0.s"
    },
    {
     "kind": "data",
     "offset": 912996,
-    "size": 2446,
+    "size": 2460,
     "file": "sysram-0dee64.bin"
    },
    {
     "kind": "code",
-    "offset": 915442,
-    "size": 1790,
-    "file": "sysram-0df7f2.s"
+    "offset": 915456,
+    "size": 1776,
+    "file": "ismerlin/df800.s"
    },
    {
     "kind": "data",
     "offset": 917232,
-    "size": 2306,
+    "size": 2320,
     "file": "sysram-0dfef0.bin"
    },
    {
     "kind": "code",
-    "offset": 919538,
-    "size": 738,
-    "file": "sysram-0e07f2.s"
+    "offset": 919552,
+    "size": 724,
+    "file": "ismerlin/e0800.s"
    },
    {
     "kind": "data",
     "offset": 920276,
-    "size": 9726,
+    "size": 44,
     "file": "sysram-0e0ad4.bin"
    },
    {
     "kind": "code",
-    "offset": 930002,
-    "size": 1388,
-    "file": "sysram-0e30d2.s"
+    "offset": 920320,
+    "size": 4044,
+    "file": "ismerlin/e0b00.s"
+   },
+   {
+    "kind": "data",
+    "offset": 924364,
+    "size": 5652,
+    "file": "sysram-0e1acc.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 930016,
+    "size": 1374,
+    "file": "ismerlin/e30e0.s"
    },
    {
     "kind": "data",
     "offset": 931390,
-    "size": 1908,
+    "size": 1922,
     "file": "sysram-0e363e.bin"
    },
    {
-    "kind": "code",
-    "offset": 933298,
-    "size": 2726,
-    "file": "sysram-0e3db2.s"
+    "kind": "object",
+    "offset": 933312,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nisec"
    },
    {
     "kind": "data",
-    "offset": 936024,
-    "size": 1834,
-    "file": "sysram-0e4858.bin"
+    "offset": 936008,
+    "size": 8,
+    "file": "sysram-0e4848.bin"
    },
    {
-    "kind": "code",
-    "offset": 937858,
-    "size": 2902,
-    "file": "sysram-0e4f82.s"
+    "kind": "object",
+    "offset": 936016,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nised"
    },
    {
     "kind": "data",
-    "offset": 940760,
-    "size": 1956,
-    "file": "sysram-0e5ad8.bin"
+    "offset": 937980,
+    "size": 68,
+    "file": "sysram-0e4ffc.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 938048,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisecx"
+   },
+   {
+    "kind": "data",
+    "offset": 940744,
+    "size": 8,
+    "file": "sysram-0e5ac8.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 940752,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisedx"
    }
   ]
  },

@@ -475,56 +475,162 @@
    {
     "kind": "data",
     "offset": 171884,
-    "size": 334,
+    "size": 340,
     "file": "sysram-029f6c.bin"
    },
    {
     "kind": "code",
-    "offset": 172218,
-    "size": 798,
-    "file": "sysram-02a0ba.s"
+    "offset": 172224,
+    "size": 792,
+    "file": "credits/2a0c0.s"
    },
    {
     "kind": "data",
     "offset": 173016,
-    "size": 1626,
+    "size": 1640,
     "file": "sysram-02a3d8.bin"
    },
    {
     "kind": "code",
-    "offset": 174642,
-    "size": 1488,
-    "file": "sysram-02aa32.s"
+    "offset": 174656,
+    "size": 156,
+    "file": "front/a.s"
+   },
+   {
+    "kind": "data",
+    "offset": 174812,
+    "size": 4,
+    "file": "sysram-02aadc.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 174816,
+    "size": 1314,
+    "file": "front/b.s"
    },
    {
     "kind": "data",
     "offset": 176130,
-    "size": 4016,
+    "size": 4030,
     "file": "sysram-02b002.bin"
    },
    {
     "kind": "code",
-    "offset": 180146,
-    "size": 9862,
-    "file": "sysram-02bfb2.s"
+    "offset": 180160,
+    "size": 1492,
+    "file": "front/c1.s"
    },
    {
     "kind": "data",
-    "offset": 190008,
-    "size": 1834,
-    "file": "sysram-02e638.bin"
+    "offset": 181652,
+    "size": 12,
+    "file": "sysram-02c594.bin"
    },
    {
     "kind": "code",
-    "offset": 191842,
-    "size": 2902,
-    "file": "sysram-02ed62.s"
+    "offset": 181664,
+    "size": 86,
+    "file": "front/c2.s"
    },
    {
     "kind": "data",
-    "offset": 194744,
-    "size": 1956,
-    "file": "sysram-02f8b8.bin"
+    "offset": 181750,
+    "size": 10,
+    "file": "sysram-02c5f6.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 181760,
+    "size": 1970,
+    "file": "front/c3.s"
+   },
+   {
+    "kind": "data",
+    "offset": 183730,
+    "size": 14,
+    "file": "sysram-02cdb2.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 183744,
+    "size": 442,
+    "file": "front/c4.s"
+   },
+   {
+    "kind": "data",
+    "offset": 184186,
+    "size": 6,
+    "file": "sysram-02cf7a.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 184192,
+    "size": 100,
+    "file": "front/c5.s"
+   },
+   {
+    "kind": "data",
+    "offset": 184292,
+    "size": 12,
+    "file": "sysram-02cfe4.bin"
+   },
+   {
+    "kind": "code",
+    "offset": 184304,
+    "size": 2972,
+    "file": "front/c6.s"
+   },
+   {
+    "kind": "data",
+    "offset": 187276,
+    "size": 20,
+    "file": "sysram-02db8c.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 187296,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nisec"
+   },
+   {
+    "kind": "data",
+    "offset": 189992,
+    "size": 8,
+    "file": "sysram-02e628.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 190000,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nised"
+   },
+   {
+    "kind": "data",
+    "offset": 191964,
+    "size": 68,
+    "file": "sysram-02eddc.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 192032,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisecx"
+   },
+   {
+    "kind": "data",
+    "offset": 194728,
+    "size": 8,
+    "file": "sysram-02f8a8.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 194736,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisedx"
    }
   ]
  },

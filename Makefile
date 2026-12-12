@@ -39,7 +39,8 @@ build/orig/stamp:
 		{ echo "$(DISC) is not the expected disc"; rm -rf build/orig; exit 1; }
 	@touch $@
 
-# Each program: its code from src/asm/<program>, the library objects
+# Each program: its code from src/asm/<program>, the programs it runs on
+# the MPEs from src/mpe, the library objects
 # src/layout/<program>.objects.json places linked from the libraries
 # rebuilt from source (build/libs) and the SDK's, its data from the disc,
 # cut where src/layout/<program>.json says.
@@ -47,11 +48,12 @@ LIBS = --libs game=build/libs/game --libs newlib=build/libs/newlib \
 	--libs sdk=build/libs/sdk --libs official=$(NUON_REF)/official \
 	--libs sdk2=$(NUON_REF)/vmlabs/lib
 build/%.run: build/orig/stamp build/libs/stamp src/layout/%.json \
-		src/layout/%.objects.json $(wildcard src/asm/*/*.s)
+		src/layout/%.objects.json $(wildcard src/asm/*/*.s) \
+		$(wildcard src/mpe/*.s src/mpe/*/*.s)
 	$(PYTHON) $(UTILS)/nuon-split.py --tools $(NUON_TOOLS) --data-only \
 		--pieces src/layout/$*.json $(call orig,$*) build/data/$*
 	$(PYTHON) $(UTILS)/nuon-relink.py --tools $(NUON_TOOLS) \
-		--orig $(call orig,$*) --split build/data/$* --src src/asm/$* \
+		--orig $(call orig,$*) --split build/data/$* --src src/asm/$* --src src/mpe \
 		--objects src/layout/$*.objects.json $(LIBS) -o $@
 
 check: $(PROGRAMS:%=build/%.run)

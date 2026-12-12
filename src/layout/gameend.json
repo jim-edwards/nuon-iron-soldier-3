@@ -443,44 +443,66 @@
    {
     "kind": "data",
     "offset": 807440,
-    "size": 334,
+    "size": 336,
     "file": "sysram-0c5210.bin"
    },
    {
     "kind": "code",
-    "offset": 807774,
-    "size": 794,
-    "file": "sysram-0c535e.s"
+    "offset": 807776,
+    "size": 792,
+    "file": "gameend/c5360.s"
    },
    {
     "kind": "data",
     "offset": 808568,
-    "size": 1626,
+    "size": 1640,
     "file": "sysram-0c5678.bin"
    },
    {
-    "kind": "code",
-    "offset": 810194,
-    "size": 2726,
-    "file": "sysram-0c5cd2.s"
+    "kind": "object",
+    "offset": 810208,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nisec"
    },
    {
     "kind": "data",
-    "offset": 812920,
-    "size": 1834,
-    "file": "sysram-0c6778.bin"
+    "offset": 812904,
+    "size": 8,
+    "file": "sysram-0c6768.bin"
    },
    {
-    "kind": "code",
-    "offset": 814754,
-    "size": 2902,
-    "file": "sysram-0c6ea2.s"
+    "kind": "object",
+    "offset": 812912,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcore0.cof)",
+    "section": "nised"
    },
    {
     "kind": "data",
-    "offset": 817656,
-    "size": 1956,
-    "file": "sysram-0c79f8.bin"
+    "offset": 814876,
+    "size": 68,
+    "file": "sysram-0c6f1c.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 814944,
+    "size": 2696,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisecx"
+   },
+   {
+    "kind": "data",
+    "offset": 817640,
+    "size": 8,
+    "file": "sysram-0c79e8.bin"
+   },
+   {
+    "kind": "object",
+    "offset": 817648,
+    "size": 1964,
+    "lib": "game/libnise.a(NISEcoreX.cof)",
+    "section": "nisedx"
    }
   ]
  },
